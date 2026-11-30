@@ -1,0 +1,3 @@
+# Optimizer API
+
+::: bocoel.optim

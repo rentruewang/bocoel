@@ -1,0 +1,3 @@
+# Score API
+
+::: bocoel.scores

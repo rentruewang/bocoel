@@ -1,0 +1,139 @@
+[project]
+site_name = "BoCoEL"
+site_description = "Bayesian Optimization as a Coverage Tool for Evaluating Large Language Models"
+site_author = "RenChu Wang"
+site_url = "https://bocoel.rentruewang.com/"
+copyright = "Copyright &copy; 2024 RenChu Wang"
+docs_dir = "docs"
+site_dir = "site"
+
+# Keep the old Jupyter Book URLs (e.g. /references/overview.html) working.
+use_directory_urls = false
+
+repo_url = "https://github.com/rentruewang/bocoel"
+repo_name = "rentruewang/bocoel"
+edit_uri = "edit/main/docs/"
+
+nav = [
+  { "Home" = "index.md" },
+  { "Research" = "research.md" },
+  { "API Reference" = [
+    { "Overview" = "references/overview.md" },
+    { "Factory" = "references/factories.md" },
+    { "Storage" = "references/storages.md" },
+    { "Index" = "references/indices.md" },
+    { "Embedder" = "references/embedders.md" },
+    { "Corpus" = "references/corpora.md" },
+    { "Score" = "references/scores.md" },
+    { "Adaptor" = "references/adaptors.md" },
+    { "Language Model" = "references/lms.md" },
+    { "Optimizer" = "references/optimizers.md" },
+    { "Exam" = "references/exams.md" },
+  ] },
+  { "Development" = [
+    { "Appreciation" = "thanks.md" },
+    { "Changelog" = "CHANGELOG.md" },
+    { "Contributing" = "CONTRIBUTING.md" },
+    { "License" = "LICENSE.md" },
+    { "Code of Conduct" = "CODE_OF_CONDUCT.md" },
+    { "Citation" = "CITATION.md" },
+  ] },
+]
+
+extra_javascript = [
+  "javascripts/mathjax.js",
+  "https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js",
+]
+
+[project.theme]
+language = "en"
+logo = "assets/logo.svg"
+favicon = "assets/logo.svg"
+features = [
+  "content.action.edit",
+  "content.code.annotate",
+  "content.code.copy",
+  "content.footnote.tooltips",
+  "content.tooltips",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.instant",
+  "navigation.instant.prefetch",
+  "navigation.path",
+  "navigation.sections",
+  "navigation.tabs",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+toggle.icon = "lucide/sun-moon"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "indigo"
+accent = "amber"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "indigo"
+accent = "amber"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to system preference"
+
+[project.markdown_extensions]
+abbr = {}
+admonition = {}
+attr_list = {}
+def_list = {}
+footnotes = {}
+md_in_html = {}
+tables = {}
+toc.permalink = true
+pymdownx.arithmatex.generic = true
+pymdownx.betterem = {}
+pymdownx.details = {}
+pymdownx.emoji.emoji_generator = "zensical.extensions.emoji.to_svg"
+pymdownx.emoji.emoji_index = "zensical.extensions.emoji.twemoji"
+pymdownx.highlight.anchor_linenums = true
+pymdownx.highlight.line_spans = "__span"
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.inlinehilite = {}
+pymdownx.magiclink = {}
+# Replaces MyST's {include}: pulls README.md, CHANGELOG.md, ... from the repo root.
+pymdownx.snippets.base_path = ["."]
+pymdownx.snippets.check_paths = true
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
+pymdownx.tabbed.alternate_style = true
+pymdownx.tasklist.custom_checkbox = true
+
+# Replaces sphinx.ext.autodoc + napoleon + intersphinx.
+[project.plugins.mkdocstrings.handlers.python]
+paths = ["src"]
+inventories = [
+  "https://docs.python.org/3/objects.inv",
+  "https://numpy.org/doc/stable/objects.inv",
+  "https://pandas.pydata.org/docs/objects.inv",
+  "https://docs.pytorch.org/docs/stable/objects.inv",
+]
+
+[project.plugins.mkdocstrings.handlers.python.options]
+docstring_style = "google"
+members_order = "source"
+merge_init_into_class = true
+show_root_heading = false
+show_root_toc_entry = false
+show_source = true
+show_signature_annotations = true
+separate_signature = true
+show_symbol_type_heading = true
+show_symbol_type_toc = true

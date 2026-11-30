@@ -1,0 +1,3 @@
+# Index API
+
+::: bocoel.indices
