@@ -1,16 +1,5 @@
-from bocoel import (
-    BigBenchAdaptor,
-    BigBenchMatchType,
-    BigBenchQuestionAnswer,
-    ExactMatch,
-    GenerativeModel,
-    NltkBleuScore,
-    RougeScore,
-    RougeScore2,
-    SacreBleuScore,
-    Score,
-)
-from tests import utils
+from bocoel import BigBenchAdaptor, BigBenchMatchType, BigBenchQuestionAnswer, ExactMatch, GenerativeModel, NltkBleuScore, RougeScore, RougeScore2, SacreBleuScore, Score
+from tests.utils import cache
 
 
 def sacre_bleu_eval(lm: GenerativeModel) -> BigBenchAdaptor:
@@ -94,7 +83,7 @@ def rouge_score_l_eval(lm: GenerativeModel) -> BigBenchAdaptor:
     )
 
 
-@utils.cache
+@cache
 def bigbench_adaptor(name: str, lm: GenerativeModel) -> BigBenchAdaptor:
     match name:
         case "sacre-bleu":
@@ -119,7 +108,7 @@ def bigbench_adaptor(name: str, lm: GenerativeModel) -> BigBenchAdaptor:
             raise ValueError(f"Unknown adaptor: {name}")
 
 
-@utils.cache
+@cache
 def score(name: str) -> Score:
     match name:
         case "sacre-bleu":

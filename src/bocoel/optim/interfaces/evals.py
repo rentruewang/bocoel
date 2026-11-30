@@ -1,24 +1,24 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
 import abc
-from typing import Protocol
+import typing
 
 import numpy as np
 import structlog
-from numpy.typing import ArrayLike, NDArray
+from numpy import typing as npt
 
 LOGGER = structlog.get_logger()
 
 __all__ = ["CachedIndexEvaluator", "IndexEvaluator"]
 
 
-class IndexEvaluator(Protocol):
+class IndexEvaluator(typing.Protocol):
     """
     A protocol for evaluating with the indices.
     """
 
     @abc.abstractmethod
-    def __call__(self, idx: ArrayLike, /) -> NDArray:
+    def __call__(self, idx: npt.ArrayLike, /) -> npt.NDArray:
         """
         Evaluates the given batched query.
         The order of the results must be kept in the original order.
@@ -44,9 +44,9 @@ class CachedIndexEvaluator(IndexEvaluator):
         LOGGER.warning("Caching index evaluation. This may use a lot of memory.")
 
         self._index_eval = index_eval
-        self._cache: dict[int, NDArray] = {}
+        self._cache: dict[int, npt.NDArray] = {}
 
-    def __call__(self, idx: ArrayLike, /) -> NDArray:
+    def __call__(self, idx: npt.ArrayLike, /) -> npt.NDArray:
         idx = np.array(idx)
 
         if idx.ndim != 1:

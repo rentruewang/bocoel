@@ -1,0 +1,3 @@
+# Adaptor API
+
+::: bocoel.adaptors

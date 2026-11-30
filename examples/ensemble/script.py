@@ -5,7 +5,7 @@ import operator
 import alive_progress as ap
 from torch import cuda
 
-from . import glue
+from .glue import main as glue_main
 from .common import CorpusEvaluatorRegistry
 
 DS_PATHS = ["SetFit/mrpc"]
@@ -62,7 +62,7 @@ def main():
         optim,
         index_name,
     ) in ap.alive_it(itertools.product(*arguments), total=total):
-        glue.main(
+        glue_main(
             ds_path=ds_path,
             ds_split=ds_split,
             llm_model=llm_model,

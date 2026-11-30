@@ -1,12 +1,12 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
 import abc
-from typing import Any, Protocol
+import typing
 
 import numpy as np
-from numpy.typing import ArrayLike, NDArray
+from numpy import typing as npt
 
-from bocoel import common
+from bocoel.common import remove_base_suffix
 
 from .boundaries import Boundary
 from .distances import Distance
@@ -15,19 +15,19 @@ from .results import InternalResult, SearchResultBatch
 __all__ = ["Index"]
 
 
-class Index(Protocol):
+class Index(typing.Protocol):
     """
     Index is responsible for fast retrieval given a vector query.
     """
 
     def __init__(
-        self, embeddings: NDArray, distance: str | Distance, **kwargs: Any
+        self, embeddings: npt.NDArray, distance: str | Distance, **kwargs: typing.Any
     ) -> None:
         # Included s.t. constructors of Index can be used.
         ...
 
     def __repr__(self) -> str:
-        name = common.remove_base_suffix(self, Index)
+        name = remove_base_suffix(self, Index)
         return f"{name}({self.dims})"
 
     def __len__(self) -> int:
@@ -40,7 +40,7 @@ class Index(Protocol):
 
         return len(self.data)
 
-    def __getitem__(self, idx: int) -> NDArray:
+    def __getitem__(self, idx: int) -> npt.NDArray:
         """
         Get the item at the given index.
 
@@ -53,7 +53,7 @@ class Index(Protocol):
 
         return self.data[idx]
 
-    def search(self, query: ArrayLike, k: int = 1) -> SearchResultBatch:
+    def search(self, query: npt.ArrayLike, k: int = 1) -> SearchResultBatch:
         """
         Calls the search function and performs some checks.
 
@@ -92,12 +92,12 @@ class Index(Protocol):
             query=query, vectors=vectors, distances=distances, indices=indices
         )
 
-    def in_range(self, query: NDArray) -> bool:
+    def in_range(self, query: npt.NDArray) -> bool:
         return all(query >= self.lower[None, :] & query <= self.upper[None, :])
 
     @property
     @abc.abstractmethod
-    def data(self) -> NDArray:
+    def data(self) -> npt.NDArray:
         """
         The underly data that the index is used for searching.
 
@@ -149,7 +149,7 @@ class Index(Protocol):
         ...
 
     @abc.abstractmethod
-    def _search(self, query: NDArray, k: int = 1) -> InternalResult:
+    def _search(self, query: npt.NDArray, k: int = 1) -> InternalResult:
         """
         Search the index with a given query.
 
@@ -176,9 +176,9 @@ class Index(Protocol):
         return self.data.shape[-1]
 
     @property
-    def lower(self) -> NDArray:
+    def lower(self) -> npt.NDArray:
         return self.boundary.lower
 
     @property
-    def upper(self) -> NDArray:
+    def upper(self) -> npt.NDArray:
         return self.boundary.upper

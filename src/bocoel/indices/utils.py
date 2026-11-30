@@ -1,16 +1,16 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
-from collections.abc import Iterable
+from collections import abc as cabc
 
 import numpy as np
 from numpy import linalg
-from numpy.typing import ArrayLike, NDArray
+from numpy import typing as npt
 
 from .interfaces import Boundary, SearchResult, SearchResultBatch
 
 
 def validate_embeddings(
-    embeddings: NDArray, /, allowed_ndims: int | list[int] = 2
+    embeddings: npt.NDArray, /, allowed_ndims: int | list[int] = 2
 ) -> None:
     if isinstance(allowed_ndims, int):
         allowed_ndims = [allowed_ndims]
@@ -20,7 +20,7 @@ def validate_embeddings(
         raise ValueError(f"Expected embeddings to be {d_str}, got {embeddings.ndim}D")
 
 
-def normalize(embeddings: ArrayLike, /, p: int = 2) -> NDArray:
+def normalize(embeddings: npt.ArrayLike, /, p: int = 2) -> npt.NDArray:
     embeddings = np.array(embeddings)
     validate_embeddings(embeddings, allowed_ndims=[1, 2])
 
@@ -29,7 +29,7 @@ def normalize(embeddings: ArrayLike, /, p: int = 2) -> NDArray:
     return embeddings / norm
 
 
-def boundaries(embeddings: NDArray, /) -> Boundary:
+def boundaries(embeddings: npt.NDArray, /) -> Boundary:
     if embeddings.ndim != 2:
         raise ValueError(f"Expected embeddings to be 2D, got {embeddings.ndim}D")
 
@@ -43,7 +43,7 @@ def split_search_result_batch(srb: SearchResultBatch, /) -> list[SearchResult]:
     ]
 
 
-def join_search_results(srs: Iterable[SearchResult], /) -> SearchResultBatch:
+def join_search_results(srs: cabc.Iterable[SearchResult], /) -> SearchResultBatch:
     return SearchResultBatch(
         query=np.stack([sr.query for sr in srs]),
         vectors=np.stack([sr.vectors for sr in srs]),

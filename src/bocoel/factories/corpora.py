@@ -1,11 +1,11 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
-from collections.abc import Sequence
-from typing import Any
+import typing
+from collections import abc as cabc
 
 from bocoel import Corpus, Embedder, Storage
 
-from . import indices
+from .indices import index_class, index_set_backends
 
 __all__ = ["corpus"]
 
@@ -14,9 +14,9 @@ def corpus(
     *,
     storage: Storage,
     embedder: Embedder,
-    keys: Sequence[str],
+    keys: cabc.Sequence[str],
     index_name: str,
-    **index_kwargs: Any,
+    **index_kwargs: typing.Any,
 ) -> Corpus:
     """
     Create a corpus.
@@ -40,6 +40,6 @@ def corpus(
         storage=storage,
         embedder=embedder,
         keys=keys,
-        index_backend=indices.index_class(index_name),
-        **indices.index_set_backends(index_kwargs),
+        index_backend=index_class(index_name),
+        **index_set_backends(index_kwargs),
     )

@@ -1,10 +1,16 @@
 ### 🫙 Archive
 
-> This has topped the show HN front page [link](https://news.ycombinator.com/item?id=39358406).
+!!! success
 
-> This was born as a research project, and I think I have achieved most of what I set out to create. So today (2025/09/14) I'm archiving this repository.
+    This has topped the show HN front page [link](https://news.ycombinator.com/item?id=39358406).
 
-> Nowadays I'm mainly working on [`aioway`](https://github.com/rentruewang/aioway), a revolutionary deep learning framework built on torch. Check it out.
+!!! warning
+    
+    This was born as a research project, and I think I have achieved most of what I set out to create. So today (2025/09/14) I'm archiving this repository.
+
+!!! tip
+
+    Nowadays I'm mainly working on [`aioway`](https://github.com/rentruewang/aioway), a revolutionary deep learning framework built on torch. Check it out.
 
 # ☂️ BoCoEL
 

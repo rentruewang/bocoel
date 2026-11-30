@@ -1,24 +1,32 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
+import collections
 import datetime as dt
 import hashlib
 import itertools
-from collections import OrderedDict
-from collections.abc import Generator, Mapping
-from pathlib import Path
-from typing import Any
+import pathlib
+import typing
+from collections import abc as cabc
 
 import alive_progress as ap
 import pandas as pd
 import structlog
-from pandas import DataFrame
 
 from bocoel.adaptors import Adaptor
 from bocoel.corpora import Corpus, Embedder
 from bocoel.lms import ClassifierModel, GenerativeModel
 from bocoel.optim import Optimizer
 
-from . import columns
+from .columns import (
+    ADAPTOR,
+    EMBEDDER,
+    INDEX,
+    MD5,
+    MODEL,
+    OPTIMIZER,
+    STORAGE,
+    TIME,
+)
 from .examinators import Examinator
 
 LOGGER = structlog.get_logger()
@@ -36,7 +44,9 @@ class Manager:
     The examinator that would perform evaluations on the results.
     """
 
-    def __init__(self, root: str | Path | None = None, skip_rerun: bool = True) -> None:
+    def __init__(
+        self, root: str | pathlib.Path | None = None, skip_rerun: bool = True
+    ) -> None:
         """
         Parameters:
             root: The path to save the scores to.
@@ -47,7 +57,7 @@ class Manager:
         """
 
         if root is not None:
-            root = Path(root)
+            root = pathlib.Path(root)
             if root.exists() and not root.is_dir():
                 raise ValueError(f"{root} is not a directory")
             root.mkdir(parents=True, exist_ok=True)
@@ -74,7 +84,7 @@ class Manager:
         corpus: Corpus,
         model: GenerativeModel | ClassifierModel,
         adaptor: Adaptor,
-    ) -> DataFrame:
+    ) -> pd.DataFrame:
         """
         Runs the optimizer until the end.
         If the root path is set in the constructor,
@@ -108,7 +118,7 @@ class Manager:
 
         # Run the optimizer and collect the results.
         LOGGER.info("Running the optimizer", steps=steps)
-        results: OrderedDict[int, float] = OrderedDict()
+        results: collections.OrderedDict[int, float] = collections.OrderedDict()
         for res in self._launch(optimizer=optimizer, steps=steps):
             results.update(res)
 
@@ -131,7 +141,7 @@ class Manager:
     def save(
         self,
         *,
-        scores: DataFrame,
+        scores: pd.DataFrame,
         optimizer: Optimizer,
         corpus: Corpus,
         model: GenerativeModel | ClassifierModel,
@@ -163,21 +173,23 @@ class Manager:
         scores = self.with_cols(
             scores,
             {
-                columns.OPTIMIZER: optimizer,
-                columns.MODEL: model,
-                columns.ADAPTOR: adaptor,
-                columns.INDEX: corpus.index,
-                columns.STORAGE: corpus.storage,
-                columns.EMBEDDER: embedder,
-                columns.TIME: self._start,
-                columns.MD5: md5,
+                OPTIMIZER: optimizer,
+                MODEL: model,
+                ADAPTOR: adaptor,
+                INDEX: corpus.index,
+                STORAGE: corpus.storage,
+                EMBEDDER: embedder,
+                TIME: self._start,
+                MD5: md5,
             },
         )
 
         (self.root / md5).mkdir(exist_ok=True)
         scores.to_csv(self.root / md5 / f"{self._start}.csv", index=False)
 
-    def with_cols(self, df: DataFrame, columns: dict[str, Any]) -> DataFrame:
+    def with_cols(
+        self, df: pd.DataFrame, columns: dict[str, typing.Any]
+    ) -> pd.DataFrame:
         """
         Adds identifier columns to the DataFrame.
 
@@ -199,7 +211,7 @@ class Manager:
     @staticmethod
     def _launch(
         optimizer: Optimizer, steps: int | None = None
-    ) -> Generator[Mapping[int, float], None, None]:
+    ) -> cabc.Generator[cabc.Mapping[int, float], None, None]:
         "Launches the optimizer as a generator."
 
         steps_range = range(steps) if steps is not None else itertools.count()
@@ -214,7 +226,7 @@ class Manager:
             yield results
 
     @staticmethod
-    def load(path: str | Path) -> DataFrame:
+    def load(path: str | pathlib.Path) -> pd.DataFrame:
         """
         Loads the scores from the path.
 
@@ -230,7 +242,7 @@ class Manager:
         """
 
         # Iterate over all csv files in the path.
-        dfs = [pd.read_csv(csv) for csv in Path(path).rglob(f"*.csv")]
+        dfs = [pd.read_csv(csv) for csv in pathlib.Path(path).rglob(f"*.csv")]
 
         if not dfs:
             raise ValueError(f"No csv files found in {path}")

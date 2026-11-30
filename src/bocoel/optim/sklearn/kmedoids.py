@@ -1,9 +1,8 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
-from typing import Literal, TypedDict
+import typing
 
-from numpy.typing import NDArray
-from typing_extensions import NotRequired
+from numpy import typing as npt
 
 from bocoel.corpora import Index
 from bocoel.optim.interfaces import IndexEvaluator
@@ -13,13 +12,15 @@ from .optim import ScikitLearnOptimizer
 __all__ = ["KMedoidsOptimizer", "KMedoidsOptions"]
 
 
-class KMedoidsOptions(TypedDict):
+class KMedoidsOptions(typing.TypedDict):
     n_clusters: int
-    metrics: NotRequired[str]
-    method: NotRequired[Literal["alternate", "pam"]]
-    init: NotRequired[Literal["random", "heuristic", "kmedoids++", "build"]]
-    max_iter: NotRequired[int]
-    random_state: NotRequired[int]
+    metrics: typing.NotRequired[str]
+    method: typing.NotRequired[typing.Literal["alternate", "pam"]]
+    init: typing.NotRequired[
+        typing.Literal["random", "heuristic", "kmedoids++", "build"]
+    ]
+    max_iter: typing.NotRequired[int]
+    random_state: typing.NotRequired[int]
 
 
 class KMedoidsOptimizer(ScikitLearnOptimizer):
@@ -33,7 +34,7 @@ class KMedoidsOptimizer(ScikitLearnOptimizer):
         index: Index,
         *,
         batch_size: int,
-        embeddings: NDArray,
+        embeddings: npt.NDArray,
         model_kwargs: KMedoidsOptions,
     ) -> None:
         """
@@ -46,9 +47,9 @@ class KMedoidsOptimizer(ScikitLearnOptimizer):
         """
 
         # Optional dependency.
-        from sklearn_extra.cluster import KMedoids
+        from sklearn_extra import cluster
 
-        model = KMedoids(**model_kwargs)
+        model = cluster.KMedoids(**model_kwargs)
 
         super().__init__(
             index_eval=index_eval,

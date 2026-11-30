@@ -1,9 +1,9 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
-from collections.abc import Sequence
-from typing import Any
+import typing
+from collections import abc as cabc
 
-from transformers import BatchEncoding
+import transformers
 
 __all__ = ["HuggingfaceTokenizer"]
 
@@ -25,10 +25,9 @@ class HuggingfaceTokenizer:
         """
 
         # Optional dependency.
-        from transformers import AutoTokenizer
 
         # Initializes the tokenizer and pad to the left for sequence generation.
-        self._tokenizer = AutoTokenizer.from_pretrained(
+        self._tokenizer = transformers.AutoTokenizer.from_pretrained(
             model_path, padding_side="left", truncation_side="left"
         )
 
@@ -55,8 +54,8 @@ class HuggingfaceTokenizer:
         return self
 
     def tokenize(
-        self, prompts: Sequence[str], /, max_length: int | None = None
-    ) -> BatchEncoding:
+        self, prompts: cabc.Sequence[str], /, max_length: int | None = None
+    ) -> transformers.BatchEncoding:
         """
         Tokenize, pad, truncate, cast to device, and yield the encoded results.
         Returning `BatchEncoding` but not marked in the type hint
@@ -81,13 +80,13 @@ class HuggingfaceTokenizer:
         return inputs.to(self.device)
 
     def __call__(
-        self, prompts: Sequence[str], /, max_length: int | None = None
-    ) -> BatchEncoding:
+        self, prompts: cabc.Sequence[str], /, max_length: int | None = None
+    ) -> transformers.BatchEncoding:
         return self.tokenize(prompts, max_length=max_length)
 
     def encode(
         self,
-        prompts: Sequence[str],
+        prompts: cabc.Sequence[str],
         /,
         return_tensors: str | None = None,
         add_special_tokens: bool = True,
@@ -110,7 +109,7 @@ class HuggingfaceTokenizer:
             add_special_tokens=add_special_tokens,
         )
 
-    def decode(self, outputs: Any, /, skip_special_tokens: bool = True) -> str:
+    def decode(self, outputs: typing.Any, /, skip_special_tokens: bool = True) -> str:
         """
         Decode the given outputs.
 
@@ -125,7 +124,7 @@ class HuggingfaceTokenizer:
         return self._tokenizer.decode(outputs, skip_special_tokens=skip_special_tokens)
 
     def batch_decode(
-        self, outputs: Any, /, skip_special_tokens: bool = True
+        self, outputs: typing.Any, /, skip_special_tokens: bool = True
     ) -> list[str]:
         """
         Batch decode the given outputs.

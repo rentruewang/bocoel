@@ -1,15 +1,33 @@
-name: Build Pages
-on: [push]
+name: Build and deploy docs
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
 jobs:
   build-and-deploy:
     name: 📃 Website Build
     runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
     steps:
       - name: 🔔 Check out
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
-      - name: 🏗️ python
-        uses: actions/setup-python@v4
+      - name: 🏗️ Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.13"
 
@@ -24,14 +42,14 @@ jobs:
       - name: 🚂 Activate environment
         run: echo "$(pdm venv --path in-project)/bin" >> $GITHUB_PATH
 
-      - name: 🚧 Jupyter build
-        run: jupyter book build docs
+      - name: 🚧 Zensical build
+        run: zensical build
 
-      - name: 📰 Publish docs
-        uses: JamesIves/github-pages-deploy-action@v4
+      - name: 📦 Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
         with:
-          branch: gh-pages
-          folder: ./docs/_build/html
-          git-config-name: "github-actions[bot]"
-          git-config-email: "github-actions[bot]@users.noreply.github.com"
-          commit-message: 🎉 Site built
+          path: ./site
+
+      - name: 🚀 Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

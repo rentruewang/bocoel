@@ -1,13 +1,13 @@
-from datasets import Dataset
-from pandas import DataFrame
+import datasets
+import pandas as pd
 
 from bocoel import DatasetsStorage, PandasStorage, Storage
-from tests import utils
+from tests.utils import cache
 
 
-@utils.cache
-def df() -> DataFrame:
-    return DataFrame.from_records(
+@cache
+def df() -> pd.DataFrame:
+    return pd.DataFrame.from_records(
         [
             {
                 "question": "hello is anyone home?",
@@ -33,15 +33,15 @@ def df() -> DataFrame:
     )
 
 
-@utils.cache
+@cache
 def df_storage() -> Storage:
     return PandasStorage(df())
 
 
-def dataset() -> Dataset:
-    return Dataset.from_pandas(df())
+def dataset() -> datasets.Dataset:
+    return datasets.Dataset.from_pandas(df())
 
 
-@utils.cache
+@cache
 def datasets_storage() -> Storage:
     return DatasetsStorage("SetFit/sst2")

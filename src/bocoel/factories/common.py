@@ -2,18 +2,18 @@
 
 import functools
 import inspect
-from collections.abc import Callable
-from typing import ParamSpec, TypeVar
+import typing
+from collections import abc as cabc
 
 from torch import cuda
 
-P = ParamSpec("P")
-T = TypeVar("T")
+P = typing.ParamSpec("P")
+T = typing.TypeVar("T")
 
 __all__ = ["correct_kwargs", "auto_device", "auto_device_list"]
 
 
-def correct_kwargs(function: Callable[P, T]) -> Callable[P, T]:
+def correct_kwargs(function: cabc.Callable[P, T]) -> cabc.Callable[P, T]:
     """
     Catches TypeError during function call.
     This happens if function arguments don't match the signature.

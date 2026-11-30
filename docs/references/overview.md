@@ -1,6 +1,6 @@
 # Overview
 
-```{mermaid}
+```mermaid
 graph TD;
     embedder --> corpus;
     index --> corpus;

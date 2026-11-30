@@ -1,37 +1,36 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
 import math
-from collections.abc import Sequence
+from collections import abc as cabc
 
 import numpy as np
-from dash.dash_table import DataTable
-from dash.dcc import Graph
-from dash.html import H1, Div, P
-from pandas import DataFrame
+import pandas as pd
+from dash import dash_table, dcc, html
+from plotly import graph_objects as go
 from plotly import subplots
-from plotly.graph_objects import Contour, Figure, Indicator, Scatter
 from scipy import interpolate
 
-from . import constants, utils
+from .constants import BLOCK_COLOR, FONT_COLOR, TEMPLATE
+from .utils import copy_inputs
 
 
 def control_text_1(slider_value: float):
-    return P(
+    return html.P(
         f"#Prompt size: {slider_value}",
         style={"font-size": "16px", "align": "center"},
     )
 
 
-def control_text_2(slider_value: float) -> Figure:
-    fig = Figure(
-        Indicator(
+def control_text_2(slider_value: float) -> go.Figure:
+    fig = go.Figure(
+        go.Indicator(
             mode="gauge+number",
             value=slider_value,
             domain={"x": [0, 1], "y": [0, 1]},
-            number={"font": {"color": constants.FONT_COLOR}},
+            number={"font": {"color": FONT_COLOR}},
             title={
                 "text": "Confidence Interval",
-                "font": {"color": constants.FONT_COLOR},
+                "font": {"color": FONT_COLOR},
             },
             gauge={
                 "axis": {"range": [None, 1]},
@@ -48,18 +47,18 @@ def control_text_2(slider_value: float) -> Figure:
         )
     )
 
-    fig.update_layout(paper_bgcolor=constants.BLOCK_COLOR)
+    fig.update_layout(paper_bgcolor=BLOCK_COLOR)
     return fig
 
 
-@utils.copy_inputs
-def table(slider_value: float, df: DataFrame) -> DataTable:
+@copy_inputs
+def table(slider_value: float, df: pd.DataFrame) -> dash_table.DataTable:
     df = df[df["sample_size"] <= slider_value]
     df = df[["scores", "Description"]]
     df["scores"] = df["scores"].apply(lambda x: round(x, 3))
     # df = df.tail(10)
 
-    table = DataTable(
+    table = dash_table.DataTable(
         id="table",
         columns=[{"name": i, "id": i} for i in df.columns],
         data=df.to_dict("records"),
@@ -84,12 +83,12 @@ def table(slider_value: float, df: DataFrame) -> DataTable:
     return table
 
 
-@utils.copy_inputs
-def two_d(slider_value: float, df: DataFrame) -> Figure:
+@copy_inputs
+def two_d(slider_value: float, df: pd.DataFrame) -> go.Figure:
     df = df[df["sample_size"] <= slider_value]
     df = df.sort_values(by="x")
 
-    fig = Figure()
+    fig = go.Figure()
     # fig.add_trace(Scatter(x=df['x'], y=df['scores'],
     #                     mode='lines',
     #                     name='lines'))
@@ -97,16 +96,16 @@ def two_d(slider_value: float, df: DataFrame) -> Figure:
     #                     mode='lines+markers',
     #                     name='lines+markers'))
     fig.add_trace(
-        Scatter(
+        go.Scatter(
             x=df["x"], y=df["y"], mode="markers", name="markers", text=df["Description"]
         )
     )
-    fig.update_layout(title="On 2D Plane", template=constants.TEMPLATE)
+    fig.update_layout(title="On 2D Plane", template=TEMPLATE)
     return fig
 
 
-@utils.copy_inputs
-def x_splines(slider_value: float, df: DataFrame) -> Figure:
+@copy_inputs
+def x_splines(slider_value: float, df: pd.DataFrame) -> go.Figure:
     df = df[df["sample_size"] <= slider_value]
     df = df.sort_values(by="x")
 
@@ -114,11 +113,11 @@ def x_splines(slider_value: float, df: DataFrame) -> Figure:
     score_lower = [(y - np.std(df["scores"])) for y in df["scores"]]
     score_lower = score_lower[::-1]
 
-    fig = Figure()
+    fig = go.Figure()
 
     # standard deviation area
     fig.add_traces(
-        Scatter(
+        go.Scatter(
             x=df["x"],
             y=score_upper + score_lower,
             fill="tozerox",
@@ -130,7 +129,7 @@ def x_splines(slider_value: float, df: DataFrame) -> Figure:
 
     # line trace
     fig.add_traces(
-        Scatter(
+        go.Scatter(
             x=df["x"],
             y=df["scores"],
             line=dict(color="blue", width=2.5),
@@ -142,8 +141,8 @@ def x_splines(slider_value: float, df: DataFrame) -> Figure:
     return fig
 
 
-@utils.copy_inputs
-def y_splines(slider_value: float, df: DataFrame) -> Figure:
+@copy_inputs
+def y_splines(slider_value: float, df: pd.DataFrame) -> go.Figure:
     df = df[df["sample_size"] <= slider_value]
     df = df.sort_values(by="y")
 
@@ -151,11 +150,11 @@ def y_splines(slider_value: float, df: DataFrame) -> Figure:
     score_lower = [(y - np.std(df["scores"])) for y in df["scores"]]
     score_lower = score_lower[::-1]
 
-    fig = Figure()
+    fig = go.Figure()
 
     # standard deviation area
     fig.add_traces(
-        Scatter(
+        go.Scatter(
             x=df["y"],
             y=score_upper + score_lower,
             fill="tozerox",
@@ -167,7 +166,7 @@ def y_splines(slider_value: float, df: DataFrame) -> Figure:
 
     # line trace
     fig.add_traces(
-        Scatter(
+        go.Scatter(
             x=df["y"],
             y=df["scores"],
             line=dict(color="blue", width=2.5),
@@ -179,10 +178,10 @@ def y_splines(slider_value: float, df: DataFrame) -> Figure:
     return fig
 
 
-@utils.copy_inputs
+@copy_inputs
 def three_d_single(
     slider_value: float, ci: float, dfs: list, row: int, col: int, names: list
-) -> Figure:
+) -> go.Figure:
     if not ci:
         ci = 0.95
     ci = float(ci)
@@ -237,7 +236,7 @@ def three_d_single(
 
             # avg. contour
             fig.add_trace(
-                Contour(
+                go.Contour(
                     z=Z,
                     x=sorted_x,
                     y=sorted_y,
@@ -252,7 +251,7 @@ def three_d_single(
 
             # std.dev contour
             fig.add_trace(
-                Contour(
+                go.Contour(
                     z=Z_std,
                     x=sorted_x,
                     y=sorted_y,
@@ -267,7 +266,7 @@ def three_d_single(
 
             # sampled corpus points
             fig.add_trace(
-                Scatter(
+                go.Scatter(
                     x=df["x"],
                     y=df["y"],
                     text=hover_texts,
@@ -284,7 +283,7 @@ def three_d_single(
 
             # sampled corpus std.dev
             fig.add_trace(
-                Scatter(
+                go.Scatter(
                     x=df["x"],
                     y=df["y"],
                     text=hover_std,
@@ -316,10 +315,10 @@ def three_d_single(
 def three_d(
     slider_value: float,
     ci: float,
-    llm: Sequence[str],
-    corpus: Sequence[str],
-    layout_children: Sequence[str],
-    data: Sequence[str],
+    llm: cabc.Sequence[str],
+    corpus: cabc.Sequence[str],
+    layout_children: cabc.Sequence[str],
+    data: cabc.Sequence[str],
 ):
     # TODO: have llm and corpus name follow dataframe
     # print("the type of children is",type(children))
@@ -346,7 +345,7 @@ def three_d(
 
     if len(data_show) != 0:
         graph_children.append(
-            Graph(
+            dcc.Graph(
                 figure=three_d_single(
                     slider_value=slider_value,
                     ci=ci,
@@ -359,12 +358,12 @@ def three_d(
         )
     else:
         graph_children.append(
-            Div(
+            html.Div(
                 children=[
-                    H1(
+                    html.H1(
                         "Select Models & Corpus...",
                         style={
-                            "color": constants.FONT_COLOR,
+                            "color": FONT_COLOR,
                             "justify": "center",
                             "align": "center",
                         },
@@ -380,7 +379,7 @@ def three_d(
         )
 
     layout_children = [
-        Div(
+        html.Div(
             children=graph_children,
             style={
                 "width": "100%",

@@ -1,64 +1,62 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
-from dash.dash_table import DataTable
-from dash.dcc import Checklist, Graph, Slider
-from dash.html import H1, H2, H3, B, Div, Img, Li, P, Ul
+from dash import dash_table, dcc, html
 
-from . import constants
+from .constants import AUTHORS, BG_COLOR, BLOCK_COLOR, FONT_COLOR
 
 
 def description_card():
     """
     :return: A Div containing dashboard title & descriptions.
     """
-    return Div(
+    return html.Div(
         id="description-card",
         children=[
-            Div(
+            html.Div(
                 id="intro",
                 children=[
-                    P(
+                    html.P(
                         "Explore Bayesian Optimization as a Coverage Tool for Evaluating Large Language Models. \
                             Bayesian optimization is a sequential design strategy for global optimization of black-box functions that does not assume any functional forms.\
                              It is usually employed to optimize expensive-to-evaluate functions."
                     ),
-                    H3("Members"),
-                    Ul([Li(author) for author in constants.AUTHORS]),
+                    html.H3("Members"),
+                    html.Ul([html.Li(author) for author in AUTHORS]),
                 ],
                 style={
-                    "background-color": constants.BLOCK_COLOR,
-                    "color": constants.FONT_COLOR,
+                    "background-color": BLOCK_COLOR,
+                    "color": FONT_COLOR,
                     "margin": "10px 5px",
                     "width": "25%",
                     "display": "inline-block",
                 },
             ),
-            Div(
+            html.Div(
                 id="control-card",
                 children=[
-                    B("Select Sample Size"),
-                    Slider(
+                    html.B("Select Sample Size"),
+                    dcc.Slider(
                         min=0,
                         max=100,
                         marks={i: "{}".format(i) for i in range(0, 110, 10)},
                         value=50,
                         id="slider",
                     ),
-                    B("Select Confidence Interval"),
-                    Slider(
+                    html.B("Select Confidence Interval"),
+                    dcc.Slider(
                         min=0,
                         max=1,
                         marks={i / 100: "{}%".format(i) for i in range(0, 105, 5)},
                         value=0.95,
                         id="CI",
                     ),
-                    Div(
-                        [P(id="data-card-1"), Graph(id="data-card-2")],
+                    html.Div(
+                        [html.P(id="data-card-1"), dcc.Graph(id="data-card-2")],
                     ),
                 ],
                 style={
-                    "background-color": constants.BLOCK_COLOR,
-                    "color": constants.FONT_COLOR,
+                    "background-color": BLOCK_COLOR,
+                    "color": FONT_COLOR,
                     "margin": "5px 10px",
                     "width": "25%",
                     "display": "inline-block",
@@ -71,36 +69,36 @@ def description_card():
 
 
 def generate_2D():
-    return Div(
+    return html.Div(
         id="2D",
         children=[
-            Graph(id="2D-plane"),
+            dcc.Graph(id="2D-plane"),
         ],
         style={"width": "50%", "display": "inline-block"},
     )
 
 
 def generate_table():
-    return Div(
+    return html.Div(
         id="table",
         children=[
-            H3("Prompts 2D Mapping", style={"color": constants.FONT_COLOR}),
-            P(id="table-content"),
-            DataTable(
+            html.H3("Prompts 2D Mapping", style={"color": FONT_COLOR}),
+            html.P(id="table-content"),
+            dash_table.DataTable(
                 id="prompt-table",
             ),
-            Graph(id="2D-plane"),
+            dcc.Graph(id="2D-plane"),
         ],
         style={"width": "40%", "display": "inline-block"},
     )
 
 
 def generate_3D():
-    return Div(
+    return html.Div(
         id="3D-plot",
         children=[
             # Div(children=[Graph(id="3D-plane")]),
-            Div(
+            html.Div(
                 [],
                 id="3D-plane",
                 # style={"width": "25%", "display": "flex"}
@@ -112,18 +110,18 @@ def generate_3D():
 
 # Unused
 def generate_splines():
-    return Div(
+    return html.Div(
         id="xy-splines",
         children=[
-            Div(
+            html.Div(
                 id="splines",
                 children=[
-                    Div(
-                        Graph(id="x-splines", style={"height": "300px"}),
+                    html.Div(
+                        dcc.Graph(id="x-splines", style={"height": "300px"}),
                         style={"width": "49%", "display": "inline-block"},
                     ),
-                    Div(
-                        Graph(id="y-splines", style={"height": "300px"}),
+                    html.Div(
+                        dcc.Graph(id="y-splines", style={"height": "300px"}),
                         style={"width": "49%", "display": "inline-block"},
                     ),
                 ],
@@ -135,24 +133,24 @@ def generate_splines():
 
 #### app Layout ####
 def layout():
-    return Div(
+    return html.Div(
         id="app-container",
         children=[
             # Banner
-            Div(
+            html.Div(
                 id="banner",
                 className="banner",
                 children=[
-                    H1(
+                    html.H1(
                         "BoCoEl:Bayesian Optimization as a Coverage Tool for Evaluating Large Language Models",
-                        style={"color": constants.FONT_COLOR},
+                        style={"color": FONT_COLOR},
                     ),
-                    Img(src="banner.png", alt="banner"),
+                    html.Img(src="banner.png", alt="banner"),
                 ],
                 style={"display": "flex", "gap": "20px"},
             ),
             # Upper column
-            Div(
+            html.Div(
                 id="upper-column",
                 className="two columns",
                 children=[description_card()],
@@ -164,38 +162,38 @@ def layout():
                 },
             ),
             # Lower column
-            Div(
-                H2(
+            html.Div(
+                html.H2(
                     "ParBayesian Optimization in Action",
-                    style={"color": constants.FONT_COLOR},
+                    style={"color": FONT_COLOR},
                 )
             ),
-            Div(
+            html.Div(
                 id="lower-column",
                 className="two columns",
                 children=[
-                    Div(
+                    html.Div(
                         children=[
-                            Div(
+                            html.Div(
                                 style={"display": "flex"},
                                 children=[
-                                    Div(
+                                    html.Div(
                                         children=[
-                                            H3(
+                                            html.H3(
                                                 "Select Models:",
                                                 style={
                                                     "border-bottom": "0.5px lightcyan solid",
                                                     "margin-left": "5px",
                                                 },
                                             ),
-                                            Checklist(
+                                            dcc.Checklist(
                                                 ["GPT-3", "BERT"],
                                                 ["GPT-3"],
                                                 # inline=True,
                                                 id="LLM-dropdown",
                                                 style={
-                                                    "background-color": constants.BLOCK_COLOR,
-                                                    "color": constants.FONT_COLOR,
+                                                    "background-color": BLOCK_COLOR,
+                                                    "color": FONT_COLOR,
                                                     "width": "90%",
                                                     "margin": "0 auto",
                                                     "display": "inline-block",
@@ -203,28 +201,28 @@ def layout():
                                             ),
                                         ],
                                         style={
-                                            "background-color": constants.BLOCK_COLOR,
-                                            "color": constants.FONT_COLOR,
+                                            "background-color": BLOCK_COLOR,
+                                            "color": FONT_COLOR,
                                             "border-right": "0.5px lightcyan solid",
                                         },
                                     ),
-                                    Div(
+                                    html.Div(
                                         children=[
-                                            H3(
+                                            html.H3(
                                                 "Select Corpus:",
                                                 style={
                                                     "border-bottom": "0.5px lightcyan solid",
                                                     "margin-left": "5px",
                                                 },
                                             ),
-                                            Checklist(
+                                            dcc.Checklist(
                                                 ["Corpus-1", "Corpus-2"],
                                                 ["Corpus-1"],
                                                 id="Corpus-dropdown",
                                                 # inline=True,
                                                 style={
-                                                    "background-color": constants.BLOCK_COLOR,
-                                                    "color": constants.FONT_COLOR,
+                                                    "background-color": BLOCK_COLOR,
+                                                    "color": FONT_COLOR,
                                                     "width": "90%",
                                                     "margin": "0 auto",
                                                     "display": "inline-block",
@@ -232,11 +230,11 @@ def layout():
                                             ),
                                         ],
                                         style={
-                                            "background-color": constants.BLOCK_COLOR,
-                                            "color": constants.FONT_COLOR,
+                                            "background-color": BLOCK_COLOR,
+                                            "color": FONT_COLOR,
                                         },
                                     ),
-                                    Div(
+                                    html.Div(
                                         children=[generate_3D()],
                                         style={
                                             "display": "flex",
@@ -258,5 +256,5 @@ def layout():
             # FIXME: Hiplot not working yet.
             # Div(hi_html),
         ],
-        style={"background-color": constants.BG_COLOR},
+        style={"background-color": BG_COLOR},
     )

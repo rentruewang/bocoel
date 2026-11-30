@@ -1,7 +1,7 @@
 import itertools
 import re
-from collections.abc import Callable, Sequence
-from typing import Any, Literal
+from collections import abc as cabc
+import typing
 
 import alive_progress as ap
 import fire
@@ -11,8 +11,7 @@ import parse
 import seaborn as sns
 import structlog
 from matplotlib import pyplot as plt
-from numpy.typing import NDArray
-from pandas import DataFrame, Series
+from numpy import typing as npt
 from scipy import stats
 
 from bocoel import Manager
@@ -76,14 +75,14 @@ def main(
     )
 
 
-def lineplot(data: DataFrame, x: str, y: str, hue: str, title: str) -> None:
+def lineplot(data: pd.DataFrame, x: str, y: str, hue: str, title: str) -> None:
     plt.clf()
     sns.lineplot(data, x=x, y=y, hue=hue).set_title(title)
     fname = re.sub(r"[^\w_. -]", "_", title)
     plt.savefig(f"{fname}.png")
 
 
-def last_steps(df: DataFrame) -> DataFrame:
+def last_steps(df: pd.DataFrame) -> pd.DataFrame:
     cols = [columns.STORAGE, columns.INDEX, columns.MODEL, columns.OPTIMIZER]
     return (
         df[[*cols, columns.STEP_IDX, columns.ACC_AVG]]
@@ -97,10 +96,10 @@ def last_steps(df: DataFrame) -> DataFrame:
 class ScipyStat:
     def __init__(
         self,
-        experiments: DataFrame,
-        cols: Sequence[str],
-        ref_emb: dict[tuple[str, str], NDArray],
-        stat: Literal["spearmanr", "kendalltau"] = "kendalltau",
+        experiments: pd.DataFrame,
+        cols: cabc.Sequence[str],
+        ref_emb: dict[tuple[str, str], npt.NDArray],
+        stat: typing.Literal["spearmanr", "kendalltau"] = "kendalltau",
     ) -> None:
         models = sorted(set(experiments[columns.MODEL]))
         experiments = experiments.sort_values([*cols, columns.MODEL])
@@ -114,7 +113,7 @@ class ScipyStat:
             if len(values) != len(models):
                 f"Expected {len(models)} models. Got {len(values)}."
 
-    def stat(self, x: NDArray, y: NDArray) -> float:
+    def stat(self, x: npt.NDArray, y: npt.NDArray) -> float:
         match self._stat:
             case "spearmanr":
                 return stats.spearmanr(x, y).statistic
@@ -124,8 +123,8 @@ class ScipyStat:
                 raise ValueError(f"Unknown statistic {self._stat}.")
 
     def _compute_one(
-        self, grouped: DataFrame, progress: Callable[[], Any]
-    ) -> Series | None:
+        self, grouped: pd.DataFrame, progress: cabc.Callable[[], typing.Any]
+    ) -> pd.Series | None:
         """
         Calculate the Spearman correlation.
         This function is called `total` times.
@@ -162,7 +161,7 @@ class ScipyStat:
             return None
 
         score = float(stats.kendalltau(acc_avg, reference).statistic)
-        return Series(
+        return pd.Series(
             {
                 columns.STORAGE: storage,
                 columns.INDEX: index,
@@ -172,7 +171,7 @@ class ScipyStat:
             }
         )
 
-    def compute(self) -> DataFrame:
+    def compute(self) -> pd.DataFrame:
         """
         Calculate the correlation values from Scipy's registry.
 
@@ -185,15 +184,15 @@ class ScipyStat:
 
         with ap.alive_bar(total=len(self._groups), title="grouping by") as bar:
 
-            def function(grouped: DataFrame):
+            def function(grouped: pd.DataFrame):
                 return self._compute_one(grouped, bar)
 
             return self._groups.apply(function)
 
 
 def metrics(
-    experiments: DataFrame, ref_emb: dict[tuple[str, str], NDArray]
-) -> DataFrame:
+    experiments: pd.DataFrame, ref_emb: dict[tuple[str, str], npt.NDArray]
+) -> pd.DataFrame:
     """
     Calculate the metrics for the experiments.
 
@@ -214,8 +213,8 @@ def metrics(
 
 
 def last_for_non_inc(
-    last_steps: DataFrame, non_inc_opts: list[str], optimizers: list[str]
-) -> tuple[DataFrame, list[str]]:
+    last_steps: pd.DataFrame, non_inc_opts: list[str], optimizers: list[str]
+) -> tuple[pd.DataFrame, list[str]]:
     """
     Get the last steps for non incremental optimizers.
 
@@ -237,7 +236,7 @@ def last_for_non_inc(
             idx = int(parsed[0])
             non_inc_idx[optim] = target, idx
 
-    def transform(row: Series) -> Series:
+    def transform(row: pd.Series) -> pd.Series:
         series = row.copy()
 
         optimizer = series[columns.OPTIMIZER]
@@ -257,8 +256,8 @@ def last_for_non_inc(
 
 
 def reference_embeddings(
-    last_steps: DataFrame, truth: str
-) -> dict[tuple[str, str], NDArray]:
+    last_steps: pd.DataFrame, truth: str
+) -> dict[tuple[str, str], npt.NDArray]:
     """
     Get the reference embeddings for each corpus (storage and index).
 
@@ -284,7 +283,7 @@ def reference_embeddings(
         )
 
     # References by storage name.
-    references: dict[tuple[str, str], NDArray] = {}
+    references: dict[tuple[str, str], npt.NDArray] = {}
     for dataset, index in ap.alive_it(itertools.product(storages, indices)):
         dataset_match = ground_truth[columns.STORAGE] == dataset
         index_match = ground_truth[columns.INDEX] == index

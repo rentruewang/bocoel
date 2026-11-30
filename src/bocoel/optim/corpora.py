@@ -4,7 +4,7 @@ import dataclasses as dcls
 
 import numpy as np
 import structlog
-from numpy.typing import ArrayLike, NDArray
+from numpy import typing as npt
 
 from bocoel import Adaptor
 from bocoel.corpora import Corpus
@@ -25,7 +25,7 @@ class CorpusEvaluator(IndexEvaluator):
     corpus: Corpus
     adaptor: Adaptor
 
-    def __call__(self, idx: ArrayLike, /) -> NDArray:
+    def __call__(self, idx: npt.ArrayLike, /) -> npt.NDArray:
         """
         Evaluates the given batched query.
 

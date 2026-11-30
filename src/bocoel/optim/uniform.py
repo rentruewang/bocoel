@@ -1,11 +1,11 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
 import itertools
-from collections.abc import Generator, Mapping, Sequence
+from collections import abc as cabc
 
 import numpy as np
 import structlog
-from numpy.typing import NDArray
+from numpy import typing as npt
 
 from bocoel.corpora import Index
 from bocoel.optim.interfaces import IndexEvaluator, Optimizer
@@ -27,7 +27,7 @@ class UniformOptimizer(Optimizer):
         index_eval: IndexEvaluator,
         index: Index,
         *,
-        grids: Sequence[int],
+        grids: cabc.Sequence[int],
         batch_size: int,
     ) -> None:
         """
@@ -52,13 +52,15 @@ class UniformOptimizer(Optimizer):
     def task(self) -> Task:
         return Task.EXPLORE
 
-    def step(self) -> Mapping[int, float]:
+    def step(self) -> cabc.Mapping[int, float]:
         locs = next(self._generator)
         indices = self._index.search(query=locs).indices
         results = self._index_eval(indices)[..., 0]
         return {i: r for i, r in zip(indices, results)}
 
-    def _gen_locs(self, grids: Sequence[int]) -> Generator[NDArray, None, None]:
+    def _gen_locs(
+        self, grids: cabc.Sequence[int]
+    ) -> cabc.Generator[npt.NDArray, None, None]:
         lower = self._index.lower
         upper = self._index.upper
 

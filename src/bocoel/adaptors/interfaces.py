@@ -1,14 +1,14 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
 import abc
-from collections.abc import Mapping, Sequence
-from typing import Any, Protocol
+import typing
+from collections import abc as cabc
 
 import numpy as np
 import structlog
-from numpy.typing import ArrayLike, NDArray
+from numpy import typing as npt
 
-from bocoel import common
+from bocoel.common import remove_base_suffix
 from bocoel.corpora import Corpus, Storage
 
 LOGGER = structlog.get_logger()
@@ -16,18 +16,20 @@ LOGGER = structlog.get_logger()
 __all__ = ["Adaptor", "AdaptorBundle"]
 
 
-class Adaptor(Protocol):
+class Adaptor(typing.Protocol):
     """
     Adaptors are the glue between scores and the corpus.
     It is designed to handle running a particular score on a particular corpus / dataset.
     """
 
     def __repr__(self) -> str:
-        name = common.remove_base_suffix(self, Adaptor)
+        name = remove_base_suffix(self, Adaptor)
         return f"{name}()"
 
     @abc.abstractmethod
-    def evaluate(self, data: Mapping[str, Sequence[Any]]) -> Sequence[float] | NDArray:
+    def evaluate(
+        self, data: cabc.Mapping[str, cabc.Sequence[typing.Any]]
+    ) -> cabc.Sequence[float] | npt.NDArray:
         """
         Evaluate a particular set of entries with a language model.
         Returns a list of scores, one for each entry, in the same order.
@@ -41,7 +43,7 @@ class Adaptor(Protocol):
 
         ...
 
-    def on_storage(self, storage: Storage, indices: ArrayLike) -> NDArray:
+    def on_storage(self, storage: Storage, indices: npt.ArrayLike) -> npt.NDArray:
         """
         Evaluate a particular set of indices on a storage.
         Given indices and a storage,
@@ -68,7 +70,7 @@ class Adaptor(Protocol):
         # Reshape back.
         return result.reshape(indices_shape)
 
-    def on_corpus(self, corpus: Corpus, indices: ArrayLike) -> NDArray:
+    def on_corpus(self, corpus: Corpus, indices: npt.ArrayLike) -> npt.NDArray:
         """
         Evaluate a particular set of indices on a corpus.
         A convenience wrapper around `Adaptor.on_storage`.
@@ -84,8 +86,8 @@ class Adaptor(Protocol):
         return self.on_storage(storage=corpus.storage, indices=indices)
 
 
-class AdaptorBundle(Protocol):
+class AdaptorBundle(typing.Protocol):
     @abc.abstractmethod
     def evaluate(
-        self, data: Mapping[str, Sequence[Any]]
-    ) -> Mapping[str, Sequence[float] | NDArray]: ...
+        self, data: cabc.Mapping[str, cabc.Sequence[typing.Any]]
+    ) -> cabc.Mapping[str, cabc.Sequence[float] | npt.NDArray]: ...

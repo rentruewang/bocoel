@@ -1,34 +1,11 @@
 import math
-from collections.abc import Sequence
-from typing import Any, Literal
+from collections import abc as cabc
+import typing
 
 import structlog
 from torch import cuda
 
-from bocoel import (
-    AcquisitionFunc,
-    Adaptor,
-    AxServiceOptimizer,
-    BruteForceOptimizer,
-    CachedIndexEvaluator,
-    Corpus,
-    CorpusEvaluator,
-    Distance,
-    Embedder,
-    EnsembleEmbedder,
-    HnswlibIndex,
-    HuggingfaceEmbedder,
-    Index,
-    InverseCDFIndex,
-    KMeansOptimizer,
-    KMedoidsOptimizer,
-    Optimizer,
-    PolarIndex,
-    RandomOptimizer,
-    Storage,
-    Task,
-    WhiteningIndex,
-)
+from bocoel import AcquisitionFunc, Adaptor, AxServiceOptimizer, BruteForceOptimizer, CachedIndexEvaluator, Corpus, CorpusEvaluator, Distance, Embedder, EnsembleEmbedder, HnswlibIndex, HuggingfaceEmbedder, Index, InverseCDFIndex, KMeansOptimizer, KMedoidsOptimizer, Optimizer, PolarIndex, RandomOptimizer, Storage, Task, WhiteningIndex
 
 LOGGER = structlog.get_logger()
 
@@ -48,7 +25,7 @@ class CorpusEvaluatorRegistry:
         return self._cache[key]
 
 
-def ensemble_embedder(embedders: Sequence[str], batch_size: int) -> EnsembleEmbedder:
+def ensemble_embedder(embedders: cabc.Sequence[str], batch_size: int) -> EnsembleEmbedder:
     LOGGER.info("Creating embedder", embedders=embedders)
     embs = []
 
@@ -68,7 +45,7 @@ def ensemble_embedder(embedders: Sequence[str], batch_size: int) -> EnsembleEmbe
 
 def index_backend_and_kwargs(
     name: str, index_threads: int, batch_size: int, reduced: int
-) -> tuple[type[Index], dict[str, Any]]:
+) -> tuple[type[Index], dict[str, typing.Any]]:
     match name:
         case "hnswlib":
             return HnswlibIndex, {"threads": index_threads, "batch_size": batch_size}
@@ -132,7 +109,7 @@ def composed_corpus(
 
 
 def optimizer_and_steps(
-    optimizer: Literal["ax", "kmeans", "kmedoids", "random", "brute"],
+    optimizer: typing.Literal["ax", "kmeans", "kmedoids", "random", "brute"],
     optimizer_steps: int,
     corpus: Corpus,
     adaptor: Adaptor,

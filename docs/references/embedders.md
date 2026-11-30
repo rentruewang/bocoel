@@ -1,0 +1,3 @@
+# Embedder API
+
+::: bocoel.embedders

@@ -1,16 +1,16 @@
 from bocoel import Corpus, Distance, Embedder, PandasStorage, WhiteningIndex
 
-from .indices import factories
-from .storages import factories as storage_factories
+from .indices.factories import whiten_kwargs
+from .storages.factories import df
 
 
 def corpus(embedder: Embedder) -> Corpus:
-    storage = PandasStorage(storage_factories.df())
+    storage = PandasStorage(df())
     return Corpus.index_storage(
         storage=storage,
         embedder=embedder,
         keys=["question"],
         index_backend=WhiteningIndex,
         distance=Distance.INNER_PRODUCT,
-        **factories.whiten_kwargs(),
+        **whiten_kwargs(),
     )

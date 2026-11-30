@@ -1,11 +1,11 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
-from collections.abc import Mapping, Sequence
-from typing import Any, Literal
+import typing
+from collections import abc as cabc
 
 import structlog
 import typeguard
-from numpy.typing import NDArray
+from numpy import typing as npt
 
 from bocoel.adaptors.interfaces import Adaptor
 from bocoel.lms import ClassifierModel
@@ -40,7 +40,7 @@ class GlueAdaptor(Adaptor):
         texts: str = "text",
         label: str = "label",
         label_text: str = "label_text",
-        choices: Sequence[str] = ("negative", "positive"),
+        choices: cabc.Sequence[str] = ("negative", "positive"),
     ) -> None:
         """
         Initialize the adaptor.
@@ -60,13 +60,15 @@ class GlueAdaptor(Adaptor):
         self.label_text = label_text
         self.choices = choices
 
-    def evaluate(self, data: Mapping[str, Sequence[Any]]) -> Sequence[float] | NDArray:
+    def evaluate(
+        self, data: cabc.Mapping[str, cabc.Sequence[typing.Any]]
+    ) -> cabc.Sequence[float] | npt.NDArray:
         texts = [data[text] for text in self.texts]
         labels = data[self.label]
         label_texts = data[self.label_text]
 
-        typeguard.check_type(texts, Sequence[Sequence[str]])
-        typeguard.check_type(labels, Sequence[int])
+        typeguard.check_type(texts, cabc.Sequence[cabc.Sequence[str]])
+        typeguard.check_type(labels, cabc.Sequence[int])
 
         if any(lab not in self.choices for lab in label_texts):
             raise ValueError(
@@ -86,9 +88,9 @@ class GlueAdaptor(Adaptor):
 
     @staticmethod
     def task_choices(
-        name: Literal["sst2", "mrpc", "mnli", "qqp", "rte", "qnli"],
-        split: Literal["train", "validation", "test"],
-    ) -> Sequence[str]:
+        name: typing.Literal["sst2", "mrpc", "mnli", "qqp", "rte", "qnli"],
+        split: typing.Literal["train", "validation", "test"],
+    ) -> cabc.Sequence[str]:
         """
         Get the valid choices for a particular task and split.
 

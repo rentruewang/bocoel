@@ -2,12 +2,12 @@
 
 from bocoel import Embedder, EnsembleEmbedder, HuggingfaceEmbedder, SbertEmbedder
 
-from . import common
+from .common import auto_device, auto_device_list, correct_kwargs
 
 __all__ = ["embedder"]
 
 
-@common.correct_kwargs
+@correct_kwargs
 def embedder(
     name: str,
     /,
@@ -44,7 +44,7 @@ def embedder(
 
             return SbertEmbedder(
                 model_name=model_name,
-                device=common.auto_device(device),
+                device=auto_device(device),
                 batch_size=batch_size,
             )
         case "HUGGINGFACE":
@@ -55,7 +55,7 @@ def embedder(
                 )
             return HuggingfaceEmbedder(
                 path=model_name,
-                device=common.auto_device(device),
+                device=auto_device(device),
                 batch_size=batch_size,
             )
         case "HUGGINGFACE_ENSEMBLE":
@@ -65,7 +65,7 @@ def embedder(
                     f"Got {model_name} instead."
                 )
 
-            device_list = common.auto_device_list(device, len(model_name))
+            device_list = auto_device_list(device, len(model_name))
             return EnsembleEmbedder(
                 [
                     HuggingfaceEmbedder(path=model, device=dev, batch_size=batch_size)

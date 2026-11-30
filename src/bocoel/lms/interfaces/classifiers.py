@@ -1,19 +1,19 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
 import abc
-from collections.abc import Sequence
-from typing import Protocol
+import typing
+from collections import abc as cabc
 
-from numpy.typing import NDArray
+from numpy import typing as npt
 
 __all__ = ["ClassifierModel"]
 
 
-class ClassifierModel(Protocol):
+class ClassifierModel(typing.Protocol):
     def __repr__(self) -> str:
         return f"{type(self).__name__}({self.choices})"
 
-    def classify(self, prompts: Sequence[str], /) -> NDArray:
+    def classify(self, prompts: cabc.Sequence[str], /) -> npt.NDArray:
         """
         Classify the given prompts.
 
@@ -38,7 +38,7 @@ class ClassifierModel(Protocol):
         return classified
 
     @abc.abstractmethod
-    def _classify(self, prompts: Sequence[str], /) -> NDArray:
+    def _classify(self, prompts: cabc.Sequence[str], /) -> npt.NDArray:
         """
         Generate logits given prompts.
 
@@ -53,7 +53,7 @@ class ClassifierModel(Protocol):
 
     @property
     @abc.abstractmethod
-    def choices(self) -> Sequence[str]:
+    def choices(self) -> cabc.Sequence[str]:
         """
         The choices for this language model.
 

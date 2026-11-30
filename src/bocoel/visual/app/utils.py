@@ -1,14 +1,14 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
 import copy
-from collections.abc import Callable
-from typing import ParamSpec, TypeVar
+import typing
+from collections import abc as cabc
 
-T = TypeVar("T")
-P = ParamSpec("P")
+T = typing.TypeVar("T")
+P = typing.ParamSpec("P")
 
 
-def copy_inputs(function: Callable[P, T]) -> Callable[P, T]:
+def copy_inputs(function: cabc.Callable[P, T]) -> cabc.Callable[P, T]:
     def copy_input_fn(*args: P.args, **kwargs: P.kwargs) -> T:
         args = copy.deepcopy(args)
         kwargs = copy.deepcopy(kwargs)

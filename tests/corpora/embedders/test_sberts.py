@@ -1,10 +1,10 @@
 import pytest
 
 from bocoel import SbertEmbedder
-from tests import utils
+from tests.utils import torch_devices
 
 
-@pytest.mark.parametrize("device", utils.torch_devices())
+@pytest.mark.parametrize("device", torch_devices())
 def test_encoding(device: str) -> None:
     sentence_bert = SbertEmbedder(device=device)
 

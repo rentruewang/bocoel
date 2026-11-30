@@ -1,6 +1,6 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
-from typing import Any
+import typing
 
 from bocoel import (
     Adaptor,
@@ -10,13 +10,13 @@ from bocoel import (
     Sst2QuestionAnswer,
 )
 
-from . import common
+from .common import correct_kwargs
 
 __all__ = ["adaptor"]
 
 
-@common.correct_kwargs
-def adaptor(name: str, /, **kwargs: Any) -> Adaptor:
+@correct_kwargs
+def adaptor(name: str, /, **kwargs: typing.Any) -> Adaptor:
     """
     Create an adaptor.
 

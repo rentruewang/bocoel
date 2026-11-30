@@ -1,14 +1,8 @@
-from bocoel import (
-    ClassifierModel,
-    GenerativeModel,
-    HuggingfaceGenerativeLM,
-    HuggingfaceLogitsLM,
-    HuggingfaceSequenceLM,
-)
-from tests import utils
+from bocoel import ClassifierModel, GenerativeModel, HuggingfaceGenerativeLM, HuggingfaceLogitsLM, HuggingfaceSequenceLM
+from tests.utils import cache
 
 
-@utils.cache
+@cache
 def generative_lm(device: str) -> GenerativeModel:
     return HuggingfaceGenerativeLM(
         model_path="bert-base-uncased",
@@ -17,7 +11,7 @@ def generative_lm(device: str) -> GenerativeModel:
     )
 
 
-@utils.cache
+@cache
 def logits_lm(device: str) -> ClassifierModel:
     return HuggingfaceLogitsLM(
         model_path="bert-base-uncased",
@@ -27,7 +21,7 @@ def logits_lm(device: str) -> ClassifierModel:
     )
 
 
-@utils.cache
+@cache
 def sequence_lm(device: str) -> ClassifierModel:
     return HuggingfaceSequenceLM(
         model_path="bert-base-uncased",

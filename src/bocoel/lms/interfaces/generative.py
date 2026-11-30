@@ -1,18 +1,18 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
 import abc
-from collections.abc import Sequence
-from typing import Protocol
+import typing
+from collections import abc as cabc
 
 __all__ = ["GenerativeModel"]
 
 
-class GenerativeModel(Protocol):
+class GenerativeModel(typing.Protocol):
     def __repr__(self) -> str:
         return f"{type(self).__name__}()"
 
     @abc.abstractmethod
-    def generate(self, prompts: Sequence[str], /) -> Sequence[str]:
+    def generate(self, prompts: cabc.Sequence[str], /) -> cabc.Sequence[str]:
         """
 
         Generate a sequence of responses given prompts.

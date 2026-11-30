@@ -1,12 +1,12 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
+import collections
 import dataclasses as dcls
-from collections import OrderedDict
-from collections.abc import Callable
+from collections import abc as cabc
 
 import numpy as np
 import structlog
-from numpy.typing import NDArray
+from numpy import typing as npt
 
 from bocoel.common import StrEnum
 from bocoel.corpora import Index
@@ -39,12 +39,14 @@ class Accumulation(Exam):
     Accumulation is an exam designed to evaluate the min / max / avg of the history.
     """
 
-    acc_func: Callable[[NDArray], NDArray]
+    acc_func: cabc.Callable[[npt.NDArray], npt.NDArray]
     """
     The function for accumulation.
     """
 
-    def _run(self, index: Index, results: OrderedDict[int, float]) -> NDArray:
+    def _run(
+        self, index: Index, results: collections.OrderedDict[int, float]
+    ) -> npt.NDArray:
         LOGGER.info("Running Accumulation exam", num_results=len(results))
 
         _ = index
@@ -53,7 +55,9 @@ class Accumulation(Exam):
         return self._acc(values, self.acc_func)
 
     @staticmethod
-    def _acc(array: NDArray, accumulate: Callable[[NDArray], NDArray]) -> NDArray:
+    def _acc(
+        array: npt.NDArray, accumulate: cabc.Callable[[npt.NDArray], npt.NDArray]
+    ) -> npt.NDArray:
         """
         Accumulate the array using the given function.
 
@@ -74,6 +78,6 @@ class Accumulation(Exam):
         return result
 
 
-def _check_dim(array: NDArray, /, ndim: int) -> None:
+def _check_dim(array: npt.NDArray, /, ndim: int) -> None:
     if array.ndim != ndim:
         raise ValueError(f"Expected {ndim}D array, got {array.ndim}D")

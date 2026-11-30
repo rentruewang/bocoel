@@ -1,7 +1,7 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
-from enum import Enum
-from typing import Self
+import enum
+import typing
 
 __all__ = ["ItemNotFound", "StrEnum"]
 
@@ -10,9 +10,9 @@ class ItemNotFound(KeyError):
     pass
 
 
-class StrEnum(str, Enum):
+class StrEnum(str, enum.Enum):
     @classmethod
-    def lookup(cls, name: str | Self) -> Self:
+    def lookup(cls, name: str | typing.Self) -> typing.Self:
         if isinstance(name, cls):
             return name
 

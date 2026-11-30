@@ -3,7 +3,7 @@
 import dataclasses as dcls
 
 import numpy as np
-from numpy.typing import NDArray
+from numpy import typing as npt
 
 __all__ = ["Boundary"]
 
@@ -15,7 +15,7 @@ class Boundary:
     The boundary is defined as a hyperrectangle in the embedding space.
     """
 
-    bounds: NDArray
+    bounds: npt.NDArray
     """
     The boundary arrays of the corpus.
     Must be of shape `[dims, 2]`, where dims is the number of dimensions.
@@ -35,7 +35,7 @@ class Boundary:
     def __len__(self) -> int:
         return self.dims
 
-    def __getitem__(self, idx: int, /) -> NDArray:
+    def __getitem__(self, idx: int, /) -> npt.NDArray:
         return self.bounds[idx]
 
     @property
@@ -45,13 +45,13 @@ class Boundary:
         return self.bounds.shape[0]
 
     @property
-    def lower(self) -> NDArray:
+    def lower(self) -> npt.NDArray:
         "The lower bounds. Must be of shape `[dims]`."
 
         return self.bounds[:, 0]
 
     @property
-    def upper(self) -> NDArray:
+    def upper(self) -> npt.NDArray:
         "The upper bounds. Must be of shape `[dims]`."
 
         return self.bounds[:, 1]

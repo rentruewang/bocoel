@@ -1,31 +1,31 @@
 import pytest
 
 from bocoel import Manager, SbertEmbedder
-from tests import utils
-from tests.corpora import factories as corpus_factories
-from tests.models.adaptors import factories as adaptor_factories
-from tests.models.lms import factories as lm_factories
+from tests.utils import torch_devices
+from tests.corpora.factories import corpus as corpus_factories_corpus
+from tests.models.adaptors.factories import sacre_bleu_eval
+from tests.models.lms.factories import generative_lm
 
-from . import factories
+from .factories import kmeans_optim
 
 
-@pytest.mark.parametrize("device", utils.torch_devices())
+@pytest.mark.parametrize("device", torch_devices())
 def test_init_optimizer(device: str) -> None:
     embedder = SbertEmbedder(device=device)
-    corpus = corpus_factories.corpus(embedder=embedder)
-    lm = lm_factories.generative_lm(device=device)
-    adaptor = adaptor_factories.sacre_bleu_eval(lm=lm)
+    corpus = corpus_factories_corpus(embedder=embedder)
+    lm = generative_lm(device=device)
+    adaptor = sacre_bleu_eval(lm=lm)
 
-    _ = factories.kmeans_optim(corpus, lm, adaptor)
+    _ = kmeans_optim(corpus, lm, adaptor)
 
 
-@pytest.mark.parametrize("device", utils.torch_devices())
+@pytest.mark.parametrize("device", torch_devices())
 def test_optimize(device: str) -> None:
     embedder = SbertEmbedder(device=device)
-    corpus = corpus_factories.corpus(embedder=embedder)
-    lm = lm_factories.generative_lm(device=device)
-    adaptor = adaptor_factories.sacre_bleu_eval(lm=lm)
-    optimizer = factories.kmeans_optim(corpus, lm, adaptor)
+    corpus = corpus_factories_corpus(embedder=embedder)
+    lm = generative_lm(device=device)
+    adaptor = sacre_bleu_eval(lm=lm)
+    optimizer = kmeans_optim(corpus, lm, adaptor)
 
     Manager().run(
         optimizer=optimizer,

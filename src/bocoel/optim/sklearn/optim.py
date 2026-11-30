@@ -1,11 +1,10 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
 import abc
-from abc import ABCMeta
-from collections.abc import Mapping
-from typing import Any, Protocol
+import typing
+from collections import abc as cabc
 
-from numpy.typing import NDArray
+from numpy import typing as npt
 from sklearn.utils import validation
 
 from bocoel.corpora import Index
@@ -16,15 +15,15 @@ from bocoel.tasks import Task
 __all__ = ["ScikitLearnOptimizer"]
 
 
-class ScikitLearnCluster(Protocol):
+class ScikitLearnCluster(typing.Protocol):
     """
     The protocol for clustering models in scikit-learn.
     """
 
-    cluster_centers_: NDArray
+    cluster_centers_: npt.NDArray
 
     @abc.abstractmethod
-    def fit(self, X: Any) -> None:
+    def fit(self, X: typing.Any) -> None:
         """
         Fits the model and returns the cluster indices.
 
@@ -35,7 +34,7 @@ class ScikitLearnCluster(Protocol):
         ...
 
     @abc.abstractmethod
-    def predict(self, X: Any) -> list[int] | NDArray:
+    def predict(self, X: typing.Any) -> list[int] | npt.NDArray:
         """
         Fits the model and returns the cluster indices.
 
@@ -49,7 +48,7 @@ class ScikitLearnCluster(Protocol):
         ...
 
 
-class ScikitLearnOptimizer(Optimizer, metaclass=ABCMeta):
+class ScikitLearnOptimizer(Optimizer, metaclass=abc.ABCMeta):
     """
     The sklearn optimizer that uses clustering algorithms.
     See the following webpage for options
@@ -60,7 +59,7 @@ class ScikitLearnOptimizer(Optimizer, metaclass=ABCMeta):
         self,
         index_eval: IndexEvaluator,
         index: Index,
-        embeddings: NDArray,
+        embeddings: npt.NDArray,
         model: ScikitLearnCluster,
         batch_size: int,
     ) -> None:
@@ -86,7 +85,7 @@ class ScikitLearnOptimizer(Optimizer, metaclass=ABCMeta):
         # Kmeans must be an exploration task.
         return Task.EXPLORE
 
-    def step(self) -> Mapping[int, float]:
+    def step(self) -> cabc.Mapping[int, float]:
         indices = next(self._generator)
         results = self._index_eval(indices)
         return {i: r for i, r in zip(indices, results)}

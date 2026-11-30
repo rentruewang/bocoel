@@ -1,10 +1,10 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
 import dataclasses as dcls
-from collections.abc import Callable, Iterable, Mapping, Sequence
-from typing import Any
+import typing
+from collections import abc as cabc
 
-from numpy.typing import NDArray
+from numpy import typing as npt
 
 from bocoel.embedders import Embedder
 from bocoel.indices import Index
@@ -35,10 +35,10 @@ class Corpus:
         cls,
         storage: Storage,
         embedder: Embedder,
-        keys: Sequence[str],
+        keys: cabc.Sequence[str],
         index_backend: type[Index],
-        concat: Callable[[Iterable[Any]], str] = " [SEP] ".join,
-        **index_kwargs: Any,
+        concat: cabc.Callable[[cabc.Iterable[typing.Any]], str] = " [SEP] ".join,
+        **index_kwargs: typing.Any,
     ) -> "Corpus":
         """
         Creates a corpus from the given storage, embedder, key and index class,
@@ -56,7 +56,9 @@ class Corpus:
             The created corpus.
         """
 
-        def transform(mapping: Mapping[str, Sequence[Any]]) -> Sequence[str]:
+        def transform(
+            mapping: cabc.Mapping[str, cabc.Sequence[typing.Any]],
+        ) -> cabc.Sequence[str]:
             data = [mapping[k] for k in keys]
             return [concat(datum) for datum in zip(*data)]
 
@@ -73,9 +75,11 @@ class Corpus:
         cls,
         storage: Storage,
         embedder: Embedder,
-        transform: Callable[[Mapping[str, Sequence[Any]]], Sequence[str]],
+        transform: cabc.Callable[
+            [cabc.Mapping[str, cabc.Sequence[typing.Any]]], cabc.Sequence[str]
+        ],
         index_backend: type[Index],
-        **index_kwargs: Any,
+        **index_kwargs: typing.Any,
     ) -> "Corpus":
         """
         Creates a corpus from the given storage, embedder, key and index class,
@@ -105,9 +109,9 @@ class Corpus:
     def index_embeddings(
         cls,
         storage: Storage,
-        embeddings: NDArray,
+        embeddings: npt.NDArray,
         index_backend: type[Index],
-        **index_kwargs: Any,
+        **index_kwargs: typing.Any,
     ) -> "Corpus":
         """
         Create the corpus with the given embeddings.

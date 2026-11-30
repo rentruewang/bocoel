@@ -1,0 +1,3 @@
+# Factory API
+
+::: bocoel.factories

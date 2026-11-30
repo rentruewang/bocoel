@@ -1,9 +1,9 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
-from collections.abc import Callable, Sequence
-from typing import Any
+import typing
+from collections import abc as cabc
 
-from torch import Tensor
+import torch
 
 from .interfaces import Embedder
 
@@ -21,7 +21,9 @@ class HuggingfaceEmbedder(Embedder):
         path: str,
         device: str = "cpu",
         batch_size: int = 64,
-        transform: Callable[[Any], Tensor] = lambda output: output.logits,
+        transform: cabc.Callable[
+            [typing.Any], torch.Tensor
+        ] = lambda output: output.logits,
     ) -> None:
         """
         Initializes the Huggingface embedder.
@@ -38,11 +40,13 @@ class HuggingfaceEmbedder(Embedder):
         """
 
         # Optional dependency.
-        from transformers import AutoModelForSequenceClassification, AutoTokenizer
+        import transformers
 
         self._path = path
-        self._model = AutoModelForSequenceClassification.from_pretrained(path)
-        self._tokenizer = AutoTokenizer.from_pretrained(path)
+        self._model = transformers.AutoModelForSequenceClassification.from_pretrained(
+            path
+        )
+        self._tokenizer = transformers.AutoTokenizer.from_pretrained(path)
         self._batch_size = batch_size
 
         self._device = device
@@ -67,7 +71,7 @@ class HuggingfaceEmbedder(Embedder):
     def dims(self) -> int:
         return self._dims
 
-    def _encode(self, texts: Sequence[str]) -> Tensor:
+    def _encode(self, texts: cabc.Sequence[str]) -> torch.Tensor:
         encoded = self._tokenizer(
             texts,
             return_tensors="pt",

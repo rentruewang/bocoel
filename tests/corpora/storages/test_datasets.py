@@ -1,6 +1,6 @@
-from . import factories
+from .factories import datasets_storage
 
 
 def test_datasets_storage() -> None:
-    dfs = factories.datasets_storage()
+    dfs = datasets_storage()
     assert set(dfs.keys()) == {"train", "validation", "test"}

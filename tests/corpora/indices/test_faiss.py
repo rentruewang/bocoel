@@ -2,14 +2,14 @@ import numpy as np
 import pytest
 
 from bocoel import Distance, FaissIndex
-from bocoel.indices import utils
-from tests import utils as test_utils
+from bocoel.indices.utils import normalize
+from tests.utils import faiss_devices
 
-from . import factories
+from .factories import emb, index_factory
 
 
 def index(index_string: str, device: str) -> FaissIndex:
-    embeddings = factories.emb()
+    embeddings = emb()
 
     return FaissIndex(
         embeddings=embeddings,
@@ -19,22 +19,22 @@ def index(index_string: str, device: str) -> FaissIndex:
     )
 
 
-@pytest.mark.parametrize("index_string", factories.index_factory())
-@pytest.mark.parametrize("device", test_utils.faiss_devices())
+@pytest.mark.parametrize("index_string", index_factory())
+@pytest.mark.parametrize("device", faiss_devices())
 def test_init_faiss(index_string: str, device: str) -> None:
-    embeddings = factories.emb()
+    embeddings = emb()
     search = index(index_string, device)
     assert search.dims == embeddings.shape[1]
 
 
-@pytest.mark.parametrize("index_string", factories.index_factory())
-@pytest.mark.parametrize("device", test_utils.faiss_devices())
+@pytest.mark.parametrize("index_string", index_factory())
+@pytest.mark.parametrize("device", faiss_devices())
 def test_faiss_search_match(index_string: str, device: str) -> None:
-    embeddings = factories.emb()
+    embeddings = emb()
     idx = index(index_string, device)
 
     query = [embeddings[0]]
-    normalized = utils.normalize(query)
+    normalized = normalize(query)
 
     assert normalized.ndim == 2, normalized.shape
 
@@ -53,15 +53,15 @@ def test_faiss_search_match(index_string: str, device: str) -> None:
     }
 
 
-@pytest.mark.parametrize("index_string", factories.index_factory())
-@pytest.mark.parametrize("device", test_utils.faiss_devices())
+@pytest.mark.parametrize("index_string", index_factory())
+@pytest.mark.parametrize("device", faiss_devices())
 def test_faiss_search_mismatch(index_string: str, device: str) -> None:
     index_fix = index(index_string, device)
     embeddings = index_fix.data
 
     e0 = [embeddings[0]]
     query = [embeddings[0] + embeddings[1] / 2]
-    normalized = utils.normalize(query)
+    normalized = normalize(query)
 
     assert normalized.ndim == 2, normalized.shape
 

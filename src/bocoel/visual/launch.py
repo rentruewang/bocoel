@@ -1,28 +1,36 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
-from collections.abc import Sequence
+from collections import abc as cabc
 
-from dash import Dash, Input, Output
-from dash.dash_table import DataTable
-from numpy.typing import NDArray
-from pandas import DataFrame
-from plotly.graph_objects import Figure
+import dash
+import pandas as pd
+from dash import dash_table
+from numpy import typing as npt
+from plotly import graph_objects as go
 
-from . import app
-from .app import updates
+from .app import layout
+from .app.updates import (
+    control_text_1,
+    control_text_2,
+    table,
+    three_d,
+    two_d,
+    x_splines,
+    y_splines,
+)
 from .reducers import Reducer
 
 
-def main(*, debug: bool = True, X: NDArray, reducer: Reducer) -> None:
+def main(*, debug: bool = True, X: npt.NDArray, reducer: Reducer) -> None:
     #### Initialize app ####
     # TODO: Input Real Data
-    data: DataFrame = reducer.process(X)
-    data_2: DataFrame = reducer.process(X)
-    data_3: DataFrame = reducer.process(X)
-    data_4: DataFrame = reducer.process(X)
+    data: pd.DataFrame = reducer.process(X)
+    data_2: pd.DataFrame = reducer.process(X)
+    data_3: pd.DataFrame = reducer.process(X)
+    data_4: pd.DataFrame = reducer.process(X)
     all_data = [data, data_2, data_3, data_4]
 
-    APP = Dash(
+    APP = dash.Dash(
         __name__,
         meta_tags=[
             {
@@ -35,54 +43,58 @@ def main(*, debug: bool = True, X: NDArray, reducer: Reducer) -> None:
         "Bayesian Optimization as a Coverage Tool for Evaluating Large Language Models"
     )
     APP.config["suppress_callback_exceptions"] = True
-    APP.layout = app.layout()
+    APP.layout = layout()
 
     #### CALLBACKS ####
     """Reads control input and update div generators"""
 
-    @APP.callback(Output("data-card-1", "children"), [Input("slider", "value")])
+    @APP.callback(
+        dash.Output("data-card-1", "children"), [dash.Input("slider", "value")]
+    )
     def update_control_text_1(slider_value: float):
-        return updates.control_text_1(slider_value=slider_value)
+        return control_text_1(slider_value=slider_value)
 
-    @APP.callback(Output("data-card-2", "figure"), [Input("CI", "value")])
-    def update_control_text_2(slider_value: float) -> Figure:
-        return updates.control_text_2(slider_value=slider_value)
-
-    @APP.callback(Output("table-content", "children"), Input("slider", "value"))
-    def update_table(slider_value: float) -> DataTable:
-        return updates.table(slider_value=slider_value, df=data)
-
-    @APP.callback(Output("2D-plane", "figure"), Input("slider", "value"))
-    def update_2D_plot(slider_value: float) -> Figure:
-        return updates.two_d(slider_value=slider_value, df=data)
-
-    # Unused
-    @APP.callback(Output("x-splines", "figure"), Input("slider", "value"))
-    def update_X_splines(slider_value: float) -> Figure:
-        return updates.x_splines(slider_value=slider_value, df=data)
-
-    # Unused
-    @APP.callback(Output("y-splines", "figure"), Input("slider", "value"))
-    def update_Y_splines(slider_value: float) -> Figure:
-        return updates.y_splines(slider_value=slider_value, df=data)
+    @APP.callback(dash.Output("data-card-2", "figure"), [dash.Input("CI", "value")])
+    def update_control_text_2(slider_value: float) -> go.Figure:
+        return control_text_2(slider_value=slider_value)
 
     @APP.callback(
-        [Output("3D-plane", "children")],
+        dash.Output("table-content", "children"), dash.Input("slider", "value")
+    )
+    def update_table(slider_value: float) -> dash_table.DataTable:
+        return table(slider_value=slider_value, df=data)
+
+    @APP.callback(dash.Output("2D-plane", "figure"), dash.Input("slider", "value"))
+    def update_2D_plot(slider_value: float) -> go.Figure:
+        return two_d(slider_value=slider_value, df=data)
+
+    # Unused
+    @APP.callback(dash.Output("x-splines", "figure"), dash.Input("slider", "value"))
+    def update_X_splines(slider_value: float) -> go.Figure:
+        return x_splines(slider_value=slider_value, df=data)
+
+    # Unused
+    @APP.callback(dash.Output("y-splines", "figure"), dash.Input("slider", "value"))
+    def update_Y_splines(slider_value: float) -> go.Figure:
+        return y_splines(slider_value=slider_value, df=data)
+
+    @APP.callback(
+        [dash.Output("3D-plane", "children")],
         [
-            Input("slider", "value"),
-            Input("CI", "value"),
-            Input("LLM-dropdown", "value"),
-            Input("Corpus-dropdown", "value"),
+            dash.Input("slider", "value"),
+            dash.Input("CI", "value"),
+            dash.Input("LLM-dropdown", "value"),
+            dash.Input("Corpus-dropdown", "value"),
         ],
     )
     def update_3D_plot(
         slider_value: float,
         ci: float = 0,
-        llm: Sequence[str] = (),
-        corpus: Sequence[str] = (),
-        layout_children: Sequence[str] = (),
+        llm: cabc.Sequence[str] = (),
+        corpus: cabc.Sequence[str] = (),
+        layout_children: cabc.Sequence[str] = (),
     ):
-        return updates.three_d(
+        return three_d(
             slider_value=slider_value,
             ci=ci,
             llm=llm,
