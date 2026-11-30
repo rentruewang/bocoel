@@ -1,13 +1,6 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
-from botorch.acquisition import (
-    AcquisitionFunction,
-    ExpectedImprovement,
-    UpperConfidenceBound,
-    qExpectedImprovement,
-    qMaxValueEntropy,
-    qUpperConfidenceBound,
-)
+from botorch import acquisition
 
 from bocoel.common import StrEnum
 
@@ -26,19 +19,19 @@ class AcquisitionFunc(StrEnum):
     AUTO = "AUTO"
 
     @property
-    def botorch_acqf_class(self) -> type[AcquisitionFunction] | None:
+    def botorch_acqf_class(self) -> type[acquisition.AcquisitionFunction] | None:
         match self:
             case AcquisitionFunc.AUTO:
                 return None
             case AcquisitionFunc.ENTROPY:
                 return Entropy
             case AcquisitionFunc.MES:
-                return qMaxValueEntropy
+                return acquisition.qMaxValueEntropy
             case AcquisitionFunc.UCB:
-                return UpperConfidenceBound
+                return acquisition.UpperConfidenceBound
             case AcquisitionFunc.QUCB:
-                return qUpperConfidenceBound
+                return acquisition.qUpperConfidenceBound
             case AcquisitionFunc.EI:
-                return ExpectedImprovement
+                return acquisition.ExpectedImprovement
             case AcquisitionFunc.QEI:
-                return qExpectedImprovement
+                return acquisition.qExpectedImprovement

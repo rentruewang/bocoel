@@ -1,11 +1,11 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
-from typing import Any
+import typing
 
 __all__ = ["remove_base_suffix"]
 
 
-def remove_base_suffix(self: Any, base_class: type[Any]) -> str:
+def remove_base_suffix(self: typing.Any, base_class: type[typing.Any]) -> str:
     self_type_name: str = type(self).__name__
     base_class_name: str = base_class.__name__
 

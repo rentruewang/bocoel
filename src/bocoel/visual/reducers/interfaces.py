@@ -2,24 +2,24 @@
 
 import abc
 import random
-from collections.abc import Sequence
-from typing import Protocol
+import typing
+from collections import abc as cabc
 
-from numpy.typing import NDArray
-from pandas import DataFrame
+import pandas as pd
+from numpy import typing as npt
 
 
-class Reducer(Protocol):
+class Reducer(typing.Protocol):
     size: float
-    scores: NDArray
-    sample_size: Sequence[int]
-    description: Sequence[str]
+    scores: npt.NDArray
+    sample_size: cabc.Sequence[int]
+    description: cabc.Sequence[str]
 
     @abc.abstractmethod
-    def reduce_2d(self, X: NDArray) -> NDArray: ...
+    def reduce_2d(self, X: npt.NDArray) -> npt.NDArray: ...
 
-    def process(self, X: NDArray) -> DataFrame:
-        df = DataFrame()
+    def process(self, X: npt.NDArray) -> pd.DataFrame:
+        df = pd.DataFrame()
 
         df["size"] = self.size
 

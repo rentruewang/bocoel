@@ -13,21 +13,20 @@ class NltkBleuScore(Score):
 
         # Optional dependency.
         from nltk.translate import bleu_score
-        from nltk.translate.bleu_score import SmoothingFunction
 
         return bleu_score.sentence_bleu(
             references=[ref.split() for ref in references],
             hypothesis=target.split(),
-            smoothing_function=SmoothingFunction().method7,
+            smoothing_function=bleu_score.SmoothingFunction().method7,
         )
 
 
 class SacreBleuScore(Score):
     def __init__(self) -> None:
         # Optional dependency.
-        from sacrebleu import BLEU
+        import sacrebleu
 
-        self._bleu = BLEU(
+        self._bleu = sacrebleu.BLEU(
             smooth_method="exp",
             smooth_value=0.0,
             force=False,

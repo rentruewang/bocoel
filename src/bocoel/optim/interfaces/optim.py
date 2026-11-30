@@ -1,10 +1,10 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
 import abc
-from collections.abc import Mapping
-from typing import Any, Protocol
+import typing
+from collections import abc as cabc
 
-from bocoel import common
+from bocoel.common import remove_base_suffix
 from bocoel.corpora import Index
 from bocoel.tasks import Task
 
@@ -13,14 +13,16 @@ from .evals import IndexEvaluator
 __all__ = ["Optimizer"]
 
 
-class Optimizer(Protocol):
+class Optimizer(typing.Protocol):
     """
     The protocol for optimizers.
     Optimizers are used for optimizing the search space,
     Find the best exploration sequence for a given task.
     """
 
-    def __init__(self, index_eval: IndexEvaluator, index: Index, **kwargs: Any) -> None:
+    def __init__(
+        self, index_eval: IndexEvaluator, index: Index, **kwargs: typing.Any
+    ) -> None:
         """
         Parameters:
             index_eval: The id evaluator. Evalutes the items at the given storage indices.
@@ -32,7 +34,7 @@ class Optimizer(Protocol):
         ...
 
     def __repr__(self) -> str:
-        name = common.remove_base_suffix(self, Optimizer)
+        name = remove_base_suffix(self, Optimizer)
         return f"{name}()"
 
     @property
@@ -48,7 +50,7 @@ class Optimizer(Protocol):
         ...
 
     @abc.abstractmethod
-    def step(self) -> Mapping[int, float]:
+    def step(self) -> cabc.Mapping[int, float]:
         """
         Perform a single step of optimization.
         This is a shortcut into the optimization process.

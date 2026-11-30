@@ -1,10 +1,10 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
-from collections.abc import Mapping, Sequence
-from typing import Any
+import typing
+from collections import abc as cabc
 
 import typeguard
-from numpy.typing import NDArray
+from numpy import typing as npt
 
 from bocoel.adaptors.interfaces import Adaptor
 from bocoel.lms import ClassifierModel
@@ -28,7 +28,7 @@ class Sst2QuestionAnswer(Adaptor):
         lm: ClassifierModel,
         sentence: str = "sentence",
         label: str = "label",
-        choices: Sequence[str] = ("negative", "positive"),
+        choices: cabc.Sequence[str] = ("negative", "positive"),
     ) -> None:
         """
         Parameters:
@@ -44,12 +44,14 @@ class Sst2QuestionAnswer(Adaptor):
         self.label = label
         self.choices = choices
 
-    def evaluate(self, data: Mapping[str, Sequence[Any]]) -> Sequence[float] | NDArray:
+    def evaluate(
+        self, data: cabc.Mapping[str, cabc.Sequence[typing.Any]]
+    ) -> cabc.Sequence[float] | npt.NDArray:
         sentences = data[self.sentence]
         labels = data[self.label]
 
-        typeguard.check_type(sentences, Sequence[str])
-        typeguard.check_type(labels, Sequence[int])
+        typeguard.check_type(sentences, cabc.Sequence[str])
+        typeguard.check_type(labels, cabc.Sequence[int])
 
         if not all(0 <= i < len(self.choices) for i in labels):
             raise ValueError("labels must be in range [0, choices)")

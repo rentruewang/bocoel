@@ -1,7 +1,7 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
-from collections.abc import Collection, Mapping
-from typing import Any
+import typing
+from collections import abc as cabc
 
 from .interfaces import Storage
 
@@ -20,7 +20,6 @@ class DatasetsStorage(Storage):
     ) -> None:
         # Optional dependency.
         import datasets
-        from datasets import DatasetDict
 
         self._path = path
         self._name = name
@@ -29,7 +28,7 @@ class DatasetsStorage(Storage):
         ds = datasets.load_dataset(path=path, name=name, trust_remote_code=True)
 
         if split:
-            if not isinstance(ds, DatasetDict):
+            if not isinstance(ds, datasets.DatasetDict):
                 raise ValueError("Split is not supported for this dataset")
 
             ds = ds[split]
@@ -42,11 +41,11 @@ class DatasetsStorage(Storage):
         args_str = ", ".join([str(arg) for arg in args if arg is not None])
         return f"Datasets({args_str})"
 
-    def keys(self) -> Collection[str]:
+    def keys(self) -> cabc.Collection[str]:
         return self._dataset.column_names
 
     def __len__(self) -> int:
         return len(self._dataset)
 
-    def _getitem(self, idx: int) -> Mapping[str, Any]:
+    def _getitem(self, idx: int) -> cabc.Mapping[str, typing.Any]:
         return self._dataset[idx]

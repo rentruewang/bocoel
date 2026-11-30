@@ -1,17 +1,17 @@
-from collections.abc import Callable
+from collections import abc as cabc
 
 import pytest
 
 from bocoel import ClassifierModel, GenerativeModel
-from tests import utils
+from tests.utils import torch_devices
 
-from . import factories
+from .factories import generative_lm, logits_lm, sequence_lm
 
 
-@pytest.mark.parametrize("device", utils.torch_devices())
-@pytest.mark.parametrize("lm_function", [factories.generative_lm])
+@pytest.mark.parametrize("device", torch_devices())
+@pytest.mark.parametrize("lm_function", [generative_lm])
 def test_lm_generate(
-    device: str, lm_function: Callable[[str], GenerativeModel]
+    device: str, lm_function: cabc.Callable[[str], GenerativeModel]
 ) -> None:
     llm = lm_function(device)
     prompts = ["Hello, my name is", "I am a", "I like to eat"]
@@ -25,10 +25,10 @@ def test_lm_generate(
         assert p.lower() in g.lower(), {"gen": g, "prompts": p}
 
 
-@pytest.mark.parametrize("device", utils.torch_devices())
-@pytest.mark.parametrize("lm_function", [factories.logits_lm, factories.sequence_lm])
+@pytest.mark.parametrize("device", torch_devices())
+@pytest.mark.parametrize("lm_function", [logits_lm, sequence_lm])
 def test_lm_classify(
-    device: str, lm_function: Callable[[str], ClassifierModel]
+    device: str, lm_function: cabc.Callable[[str], ClassifierModel]
 ) -> None:
     llm = lm_function(device)
     prompts = ["Hello, my name is", "I am a", "I like to eat"]

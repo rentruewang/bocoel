@@ -1,6 +1,6 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
-from collections.abc import Sequence
+from collections import abc as cabc
 
 from bocoel import (
     ClassifierModel,
@@ -10,12 +10,12 @@ from bocoel import (
     HuggingfaceSequenceLM,
 )
 
-from . import common
+from .common import auto_device, correct_kwargs
 
 __all__ = ["generative", "classifier"]
 
 
-@common.correct_kwargs
+@correct_kwargs
 def generative(
     name: str = "HUGGINGFACE_GENERATIVE",
     /,
@@ -42,7 +42,7 @@ def generative(
         ValueError: If the name is unknown.
     """
 
-    device = common.auto_device(device)
+    device = auto_device(device)
 
     match name:
         case "HUGGINGFACE_GENERATIVE":
@@ -62,11 +62,11 @@ def classifier(
     *,
     model_path: str,
     batch_size: int,
-    choices: Sequence[str],
+    choices: cabc.Sequence[str],
     device: str = "auto",
     add_sep_token: bool = False,
 ) -> ClassifierModel:
-    device = common.auto_device(device)
+    device = auto_device(device)
 
     match name:
         case "HUGGINGFACE_LOGITS":

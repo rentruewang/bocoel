@@ -1,6 +1,6 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
-from collections.abc import Mapping
+from collections import abc as cabc
 
 import structlog
 
@@ -37,7 +37,7 @@ class BruteForceOptimizer(Optimizer):
     def terminate(self) -> bool:
         return True
 
-    def step(self) -> Mapping[int, float]:
+    def step(self) -> cabc.Mapping[int, float]:
         indices = next(self._generator)
         results = self._index_eval(indices)
         return {i: r for i, r in zip(indices, results)}

@@ -2,12 +2,12 @@
 
 from bocoel import DatasetsStorage, PandasStorage, Storage
 
-from . import common
+from .common import correct_kwargs
 
 __all__ = ["storage"]
 
 
-@common.correct_kwargs
+@correct_kwargs
 def storage(
     storage: str, /, *, path: str = "", name: str = "", split: str = ""
 ) -> Storage:

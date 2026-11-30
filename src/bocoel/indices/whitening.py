@@ -1,14 +1,14 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
-from typing import Any
+import typing
 
 import numpy as np
 import structlog
 from numpy import linalg
-from numpy.typing import NDArray
+from numpy import typing as npt
 
-from bocoel.indices import utils
 from bocoel.indices.interfaces import Boundary, Distance, Index, InternalResult
+from bocoel.indices.utils import normalize
 
 LOGGER = structlog.get_logger()
 
@@ -23,12 +23,12 @@ class WhiteningIndex(Index):
 
     def __init__(
         self,
-        embeddings: NDArray,
+        embeddings: npt.NDArray,
         distance: str | Distance,
         *,
         reduced: int,
         whitening_backend: type[Index],
-        **backend_kwargs: Any,
+        **backend_kwargs: typing.Any,
     ) -> None:
         """
         Initializes the whitening index.
@@ -66,7 +66,7 @@ class WhiteningIndex(Index):
         return self._index.batch
 
     @property
-    def data(self) -> NDArray:
+    def data(self) -> npt.NDArray:
         """
         Returns the data.
         This does not necessarily have the same dimensionality
@@ -86,12 +86,12 @@ class WhiteningIndex(Index):
     def boundary(self) -> Boundary:
         return self._index.boundary
 
-    def _search(self, query: NDArray, k: int = 1) -> InternalResult:
+    def _search(self, query: npt.NDArray, k: int = 1) -> InternalResult:
         return self._index._search(query, k=k)
 
     @staticmethod
-    def whiten(embeddings: NDArray, k: int) -> NDArray:
-        embeddings = utils.normalize(embeddings)
+    def whiten(embeddings: npt.NDArray, k: int) -> npt.NDArray:
+        embeddings = normalize(embeddings)
 
         mean = embeddings.mean(axis=0, keepdims=True)
         covar = np.cov(embeddings.T)

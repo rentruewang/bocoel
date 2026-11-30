@@ -1,17 +1,17 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
-from collections.abc import Iterable, Iterator
-from typing import Generic, TypeVar
+import typing
+from collections import abc as cabc
 
-T = TypeVar("T")
+T = typing.TypeVar("T")
 
 
-class _BatchedGeneratorIterator(Iterator[list[T]]):
-    def __init__(self, iterable: Iterable[T], batch_size: int, /) -> None:
+class _BatchedGeneratorIterator(cabc.Iterator[list[T]]):
+    def __init__(self, iterable: cabc.Iterable[T], batch_size: int, /) -> None:
         self._iterator = iter(iterable)
         self._batch_size = batch_size
 
-    def __iter__(self) -> Iterator[list[T]]:
+    def __iter__(self) -> cabc.Iterator[list[T]]:
         return self
 
     def __next__(self) -> list[T]:
@@ -27,12 +27,12 @@ class _BatchedGeneratorIterator(Iterator[list[T]]):
         return collected
 
 
-class BatchedGenerator(Generic[T]):
+class BatchedGenerator(typing.Generic[T]):
     """
     A generator that yields batches of data from an iterable.
     """
 
-    def __init__(self, iterable: Iterable[T], batch_size: int) -> None:
+    def __init__(self, iterable: cabc.Iterable[T], batch_size: int) -> None:
         """
         Parameters:
             iterable: The iterable to batch.
@@ -42,7 +42,7 @@ class BatchedGenerator(Generic[T]):
         self._iterable = iterable
         self._batch_size = batch_size
 
-    def __iter__(self) -> Iterator[list[T]]:
+    def __iter__(self) -> cabc.Iterator[list[T]]:
         return _BatchedGeneratorIterator(self._iterable, self._batch_size)
 
 

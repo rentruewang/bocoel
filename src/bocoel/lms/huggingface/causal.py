@@ -1,13 +1,13 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
-from abc import ABCMeta
+import abc
 
 from .tokenizers import HuggingfaceTokenizer
 
 __all__ = ["HuggingfaceCausalLM"]
 
 
-class HuggingfaceCausalLM(metaclass=ABCMeta):
+class HuggingfaceCausalLM(metaclass=abc.ABCMeta):
     """
     The Huggingface implementation of language model.
     This is a wrapper around the Huggingface library,
@@ -30,7 +30,7 @@ class HuggingfaceCausalLM(metaclass=ABCMeta):
         """
 
         # Optional dependency.
-        from transformers import AutoModelForCausalLM
+        import transformers
 
         self._model_path = model_path
         self._tokenizer = HuggingfaceTokenizer(
@@ -38,7 +38,7 @@ class HuggingfaceCausalLM(metaclass=ABCMeta):
         )
 
         # Model used for generation
-        self._model = AutoModelForCausalLM.from_pretrained(model_path)
+        self._model = transformers.AutoModelForCausalLM.from_pretrained(model_path)
         self._model.pad_token = self._tokenizer.pad_token
 
         self._batch_size = batch_size

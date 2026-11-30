@@ -1,8 +1,8 @@
 import pytest
 
-from tests.corpora.storages import factories as storage_factories
+from tests.corpora.storages.factories import df as storage_factories_df
 
-from . import factories
+from .factories import score
 
 
 @pytest.mark.parametrize(
@@ -20,8 +20,8 @@ from . import factories
     ],
 )
 def test_qa_score_on_text(score_name: str) -> None:
-    sc = factories.score(score_name)
-    df = storage_factories.df()
+    sc = score(score_name)
+    df = storage_factories_df()
 
     question = df["question"]
     answer = df["answer"]

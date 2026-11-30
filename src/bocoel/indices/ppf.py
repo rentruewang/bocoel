@@ -1,16 +1,16 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
-from collections.abc import Callable
-from typing import Any
+import typing
+from collections import abc as cabc
 
 import numpy as np
 import structlog
-from numpy.typing import ArrayLike, NDArray
+from numpy import typing as npt
 from scipy import stats
 
 from bocoel.common import StrEnum
-from bocoel.indices import utils
 from bocoel.indices.interfaces import Boundary, Distance, Index, InternalResult
+from bocoel.indices.utils import normalize
 
 LOGGER = structlog.get_logger()
 __all__ = ["InverseCDFIndex"]
@@ -25,7 +25,7 @@ class Distribution(StrEnum):
     UNIFORM = "UNIFORM"
 
     @property
-    def cdf(self) -> Callable[[ArrayLike], NDArray]:
+    def cdf(self) -> cabc.Callable[[npt.ArrayLike], npt.NDArray]:
         """
         Returns the scipy CDF.
         """
@@ -39,7 +39,7 @@ class Distribution(StrEnum):
                 raise ValueError(f"Unknown CDF: {self}")
 
     @property
-    def ppf(self) -> Callable[[ArrayLike], NDArray]:
+    def ppf(self) -> cabc.Callable[[npt.ArrayLike], npt.NDArray]:
         """
         Returns the scipy inverse CDF.
         """
@@ -61,12 +61,12 @@ class InverseCDFIndex(Index):
 
     def __init__(
         self,
-        embeddings: NDArray,
+        embeddings: npt.NDArray,
         distance: str | Distance,
         *,
         distribution: str | Distribution = Distribution.NORMAL,
         inverse_cdf_backend: type[Index],
-        **backend_kwargs: Any,
+        **backend_kwargs: typing.Any,
     ) -> None:
         """
         Parameters:
@@ -76,7 +76,7 @@ class InverseCDFIndex(Index):
             **backend_kwargs: The backend specific keyword arguments.
         """
 
-        embeddings = utils.normalize(embeddings)
+        embeddings = normalize(embeddings)
         self._index = inverse_cdf_backend(
             embeddings=embeddings,
             distance=distance,
@@ -86,7 +86,7 @@ class InverseCDFIndex(Index):
         self._distribution = Distribution.lookup(distribution)
         self._data = self._cdf()
 
-    def _search(self, query: NDArray, k: int = 1) -> InternalResult:
+    def _search(self, query: npt.NDArray, k: int = 1) -> InternalResult:
         query = self._distribution.ppf(query)
         return self._index._search(query, k=k)
 
@@ -95,7 +95,7 @@ class InverseCDFIndex(Index):
         return self._index.batch
 
     @property
-    def data(self) -> NDArray:
+    def data(self) -> npt.NDArray:
         return self._data
 
     @property
@@ -111,7 +111,7 @@ class InverseCDFIndex(Index):
         EPSILON = 1e-7
         return Boundary.fixed(EPSILON, 1 - EPSILON, dims=self._index.dims)
 
-    def _cdf(self) -> NDArray:
+    def _cdf(self) -> npt.NDArray:
         LOGGER.info(
             "Converting embeddings to polar coordinates.", batch_size=self.batch
         )

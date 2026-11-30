@@ -1,7 +1,7 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
 import random
-from collections.abc import Mapping
+from collections import abc as cabc
 
 import structlog
 
@@ -50,7 +50,7 @@ class RandomOptimizer(Optimizer):
     def terminate(self) -> bool:
         return True
 
-    def step(self) -> Mapping[int, float]:
+    def step(self) -> cabc.Mapping[int, float]:
         samples = next(self._generator)
         results = self._index_eval(samples)
         return {s: r for s, r in zip(samples, results)}

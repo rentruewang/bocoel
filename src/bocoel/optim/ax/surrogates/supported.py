@@ -1,30 +1,31 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
-from typing import TypedDict
+import typing
 
-from ax.models.torch.botorch_modular.surrogate import Surrogate
-from botorch.models.fully_bayesian import SaasFullyBayesianSingleTaskGP
-from gpytorch.mlls.marginal_log_likelihood import MarginalLogLikelihood
-from typing_extensions import NotRequired
+from ax.models.torch.botorch_modular import surrogate
+from botorch.models import fully_bayesian
+from gpytorch.mlls import marginal_log_likelihood
 
 from bocoel.common import StrEnum
 
 
-class MLLOptions(TypedDict):
-    num_samples: NotRequired[int]
-    warmup_steps: NotRequired[int]
+class MLLOptions(typing.TypedDict):
+    num_samples: typing.NotRequired[int]
+    warmup_steps: typing.NotRequired[int]
 
 
-class SurrogateOptions(TypedDict):
-    mll_class: NotRequired[type[MarginalLogLikelihood]]
-    mll_options: NotRequired[MLLOptions]
+class SurrogateOptions(typing.TypedDict):
+    mll_class: typing.NotRequired[type[marginal_log_likelihood.MarginalLogLikelihood]]
+    mll_options: typing.NotRequired[MLLOptions]
 
 
 class SurrogateModel(StrEnum):
     SAAS = "SAAS"
     AUTO = "AUTO"
 
-    def surrogate(self, surrogate_options: SurrogateOptions | None) -> Surrogate | None:
+    def surrogate(
+        self, surrogate_options: SurrogateOptions | None
+    ) -> surrogate.Surrogate | None:
         if surrogate_options is None:
             surrogate_options = {}
 
@@ -32,7 +33,7 @@ class SurrogateModel(StrEnum):
             case SurrogateModel.AUTO:
                 return None
             case SurrogateModel.SAAS:
-                return Surrogate(
-                    botorch_model_class=SaasFullyBayesianSingleTaskGP,
+                return surrogate.Surrogate(
+                    botorch_model_class=fully_bayesian.SaasFullyBayesianSingleTaskGP,
                     **surrogate_options,
                 )

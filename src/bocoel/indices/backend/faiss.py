@@ -1,21 +1,21 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
 import functools
+import types
+import typing
 import warnings
-from types import ModuleType
-from typing import Any
 
 import numpy as np
-from numpy.typing import NDArray
+from numpy import typing as npt
 
-from bocoel.indices import utils
 from bocoel.indices.interfaces import Distance, Index, InternalResult
+from bocoel.indices.utils import normalize as utils_normalize
 
 __all__ = ["FaissIndex"]
 
 
 @functools.cache
-def _faiss() -> ModuleType:
+def _faiss() -> types.ModuleType:
     # Optional dependency.
     # Faiss also spits out deprecation warnings.
     with warnings.catch_warnings():
@@ -33,7 +33,7 @@ class FaissIndex(Index):
 
     def __init__(
         self,
-        embeddings: NDArray,
+        embeddings: npt.NDArray,
         distance: str | Distance,
         *,
         normalize: bool = True,
@@ -53,7 +53,7 @@ class FaissIndex(Index):
         """
 
         if normalize:
-            embeddings = utils.normalize(embeddings)
+            embeddings = utils_normalize(embeddings)
 
         self.__embeddings = embeddings
 
@@ -71,7 +71,7 @@ class FaissIndex(Index):
         return self._batch_size
 
     @property
-    def data(self) -> NDArray:
+    def data(self) -> npt.NDArray:
         return self.__embeddings
 
     @property
@@ -82,7 +82,7 @@ class FaissIndex(Index):
     def dims(self) -> int:
         return self.__embeddings.shape[1]
 
-    def _search(self, query: NDArray, k: int = 1) -> InternalResult:
+    def _search(self, query: npt.NDArray, k: int = 1) -> InternalResult:
         results = [
             self._index.search(query[i : i + self._batch_size], k)
             for i in range(0, len(query), self._batch_size)
@@ -97,7 +97,7 @@ class FaissIndex(Index):
         # Faiss is not type check ready yet.
         # https://github.com/facebookresearch/faiss/issues/2891
 
-        index: Any = _faiss().index_factory(self.dims, index_string, metric)
+        index: typing.Any = _faiss().index_factory(self.dims, index_string, metric)
         index.train(self.data)
         index.add(self.data)
 
@@ -107,7 +107,7 @@ class FaissIndex(Index):
         self._index = index
 
     @staticmethod
-    def _faiss_metric(distance: Distance) -> Any:
+    def _faiss_metric(distance: Distance) -> typing.Any:
         match distance:
             case Distance.L2:
                 return _faiss().METRIC_L2

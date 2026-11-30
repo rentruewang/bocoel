@@ -1,15 +1,20 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
-from botorch.acquisition import input_constructors, qMaxValueEntropy
-from torch import Tensor
+import torch
+from botorch import acquisition
+from botorch.acquisition import input_constructors
 
 __all__ = ["Entropy"]
 
 
-class Entropy(qMaxValueEntropy):
+class Entropy(acquisition.qMaxValueEntropy):
     def _compute_information_gain(
-        self, X: Tensor, mean_M: Tensor, variance_M: Tensor, covar_mM: Tensor
-    ) -> Tensor:
+        self,
+        X: torch.Tensor,
+        mean_M: torch.Tensor,
+        variance_M: torch.Tensor,
+        covar_mM: torch.Tensor,
+    ) -> torch.Tensor:
         # Unused variables.
         _ = mean_M
         _ = variance_M

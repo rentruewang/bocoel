@@ -1,6 +1,6 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
-from typing import Any
+import typing
 
 from bocoel import FaissIndex, HnswlibIndex, Index, PolarIndex, WhiteningIndex
 from bocoel.common import ItemNotFound
@@ -28,7 +28,7 @@ def index_class(name: str, /) -> type[Index]:
             raise ValueError(f"Unknown index name: {name}")
 
 
-def index_set_backends(kwargs: dict[str, Any], /) -> dict[str, Any]:
+def index_set_backends(kwargs: dict[str, typing.Any], /) -> dict[str, typing.Any]:
     """
     Sets the backend variable to the desired class in `kwargs`.
 

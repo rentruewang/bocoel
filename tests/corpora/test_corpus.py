@@ -1,12 +1,12 @@
 import pytest
 
 from bocoel import SbertEmbedder
-from tests import utils
+from tests.utils import torch_devices
 
-from . import factories
+from .factories import corpus
 
 
-@pytest.mark.parametrize("device", utils.torch_devices())
+@pytest.mark.parametrize("device", torch_devices())
 def test_init_corpus(device: str) -> None:
     embedder = SbertEmbedder(device=device)
-    _ = factories.corpus(embedder=embedder)
+    _ = corpus(embedder=embedder)

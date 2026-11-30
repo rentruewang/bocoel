@@ -1,7 +1,7 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
-from collections.abc import Collection, Iterable, Mapping, Sequence
-from typing import Any
+import typing
+from collections import abc as cabc
 
 import numpy as np
 import structlog
@@ -20,7 +20,7 @@ class ConcatStorage(Storage):
     equal to the sum of the lengths of the storages.
     """
 
-    def __init__(self, storages: Sequence[Storage], /) -> None:
+    def __init__(self, storages: cabc.Sequence[Storage], /) -> None:
         if len(storages) < 1:
             raise ValueError("At least one storage is required")
 
@@ -41,13 +41,13 @@ class ConcatStorage(Storage):
     def __repr___(self) -> str:
         return f"Concat({list(self._storages)})"
 
-    def keys(self) -> Collection[str]:
+    def keys(self) -> cabc.Collection[str]:
         return self._keys
 
     def __len__(self) -> int:
         return self._length
 
-    def _getitem(self, idx: int) -> Mapping[str, Any]:
+    def _getitem(self, idx: int) -> cabc.Mapping[str, typing.Any]:
         if not -len(self) <= idx < len(self):
             raise IndexError(
                 f"Index {idx} is out of bounds. Storage length is {len(self)}"
@@ -68,7 +68,7 @@ class ConcatStorage(Storage):
         return self._storages[found][sub_idx]
 
     @classmethod
-    def join(cls, storages: Iterable[Storage], /) -> Storage:
+    def join(cls, storages: cabc.Iterable[Storage], /) -> Storage:
         storages = list(storages)
 
         if len(storages) == 1:

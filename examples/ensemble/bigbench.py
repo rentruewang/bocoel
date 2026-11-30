@@ -1,26 +1,16 @@
 import logging
 import pickle
-from collections.abc import Sequence
-from pathlib import Path
-from typing import Literal
+from collections import abc as cabc
+import pathlib
+import typing
 
 import fire
 import structlog
-from tqdm import tqdm
+import tqdm
 
-from bocoel import (
-    BigBenchChoiceType,
-    BigBenchMatchType,
-    BigBenchMultipleChoice,
-    BigBenchQuestionAnswer,
-    ConcatStorage,
-    Corpus,
-    DatasetsStorage,
-    HuggingfaceGenerativeLM,
-    HuggingfaceLogitsLM,
-)
+from bocoel import BigBenchChoiceType, BigBenchMatchType, BigBenchMultipleChoice, BigBenchQuestionAnswer, ConcatStorage, Corpus, DatasetsStorage, HuggingfaceGenerativeLM, HuggingfaceLogitsLM
 
-from . import common
+from .common import composed_corpus, ensemble_embedder, optimizer_and_steps
 from .common import CorpusEvaluatorRegistry
 
 structlog.configure(
@@ -33,23 +23,23 @@ LOGGER = structlog.get_logger()
 def main(
     *,
     ds_path: str = "bigbench",
-    ds_names: Sequence[str] | Literal["all"] = ("abstract_narrative_understanding",),
+    ds_names: cabc.Sequence[str] | typing.Literal["all"] = ("abstract_narrative_understanding",),
     ds_split: str = "default",
-    index_name: Literal["hnswlib", "polar", "whitening"] = "hnswlib",
+    index_name: typing.Literal["hnswlib", "polar", "whitening"] = "hnswlib",
     sbert_model: str = "all-mpnet-base-v2",
     llm_model: str = "distilgpt2",
     batch_size: int = 16,
     device: str = "cpu",
     sobol_steps: int = 20,
     index_threads: int = 8,
-    optimizer: Literal["ax", "kmeans", "kmedoids", "random", "brute"],
+    optimizer: typing.Literal["ax", "kmeans", "kmedoids", "random", "brute"],
     optimizer_steps: int = 30,
     reduced_dim: int = 16,
     metric: str,
     task: str = "EXPLORE",
     acqf: str = "ENTROPY",
     embedders: str = "textattack/bert-base-uncased-SST-2,textattack/distilbert-base-cased-SST-2",
-    corpus_cache_path: str | Path = "./cache/",
+    corpus_cache_path: str | pathlib.Path = "./cache/",
 ) -> None:
     # The corpus part
     if ds_names == "all":
@@ -61,14 +51,14 @@ def main(
     LOGGER.info("Loading datasets...", ds_list=ds_names)
 
     dataset_list: list[DatasetsStorage] = []
-    for ds_name in tqdm(ds_names):
+    for ds_name in tqdm.tqdm(ds_names):
         LOGGER.debug("Loading...", path=ds_path, name=ds_name, split=ds_split)
         dataset = DatasetsStorage(path=ds_path, name=ds_name, split=ds_split)
         dataset_list.append(dataset)
 
     storage = ConcatStorage.join(dataset_list)
 
-    embedder = common.ensemble_embedder(
+    embedder = ensemble_embedder(
         embedders=embedders.split(","), batch_size=batch_size
     )
 
@@ -79,14 +69,14 @@ def main(
         device=device,
     )
 
-    corpus_cache_path = Path(corpus_cache_path)
+    corpus_cache_path = pathlib.Path(corpus_cache_path)
     corpus: Corpus
     if corpus_cache_path.exists():
         LOGGER.info("Loading corpus from cache", path=corpus_cache_path)
         with open(corpus_cache_path, "rb") as f:
             corpus = pickle.load(f)
     else:
-        corpus = common.composed_corpus(
+        corpus = composed_corpus(
             batch_size=batch_size,
             storage=storage,
             device=device,
@@ -127,7 +117,7 @@ def main(
     )
 
     registry = CorpusEvaluatorRegistry()
-    optim, optimizer_steps = common.optimizer_and_steps(
+    optim, optimizer_steps = optimizer_and_steps(
         optimizer=optimizer,
         optimizer_steps=optimizer_steps,
         corpus=corpus,
@@ -139,7 +129,7 @@ def main(
         batch_size=batch_size,
         corpus_evals=registry,
     )
-    for i in tqdm(range(optimizer_steps)):
+    for i in tqdm.tqdm(range(optimizer_steps)):
         try:
             state = optim.step()
         except StopIteration:

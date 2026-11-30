@@ -1,13 +1,13 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
-from typing import Any
+import typing
 
 import numpy as np
 import structlog
-from numpy.typing import ArrayLike, NDArray
+from numpy import typing as npt
 
-from bocoel.indices import utils
 from bocoel.indices.interfaces import Boundary, Distance, Index, InternalResult
+from bocoel.indices.utils import normalize
 
 LOGGER = structlog.get_logger()
 
@@ -30,11 +30,11 @@ class PolarIndex(Index):
 
     def __init__(
         self,
-        embeddings: NDArray,
+        embeddings: npt.NDArray,
         distance: str | Distance,
         *,
         polar_backend: type[Index],
-        **backend_kwargs: Any,
+        **backend_kwargs: typing.Any,
     ) -> None:
         """
         Parameters:
@@ -44,7 +44,7 @@ class PolarIndex(Index):
             **backend_kwargs: The backend specific keyword arguments.
         """
 
-        embeddings = utils.normalize(embeddings)
+        embeddings = normalize(embeddings)
         self._index = polar_backend(
             embeddings=embeddings,
             distance=distance,
@@ -56,7 +56,7 @@ class PolarIndex(Index):
         self._boundary = self._polar_boundary(dims)
         self._data = self._polar_coordinates()
 
-    def _search(self, query: NDArray, k: int = 1) -> InternalResult:
+    def _search(self, query: npt.NDArray, k: int = 1) -> InternalResult:
         # Ignores the length of the query. Only direction is preserved.
         spatial = self.polar_to_spatial(np.ones([len(query)]), query)
 
@@ -72,7 +72,7 @@ class PolarIndex(Index):
         return self._index.batch
 
     @property
-    def data(self) -> NDArray:
+    def data(self) -> npt.NDArray:
         return self._data
 
     @property
@@ -98,7 +98,7 @@ class PolarIndex(Index):
         lower = np.zeros_like(upper)
         return Boundary(np.stack([lower, upper], axis=-1))
 
-    def _polar_coordinates(self) -> NDArray:
+    def _polar_coordinates(self) -> npt.NDArray:
         LOGGER.info(
             "Converting embeddings to polar coordinates.", batch_size=self.batch
         )
@@ -119,7 +119,7 @@ class PolarIndex(Index):
         return transformed
 
     @staticmethod
-    def polar_to_spatial(r: ArrayLike, theta: ArrayLike) -> NDArray:
+    def polar_to_spatial(r: npt.ArrayLike, theta: npt.ArrayLike) -> npt.NDArray:
         """
         Convert an N-sphere coordinates to cartesian coordinates.
         See wikipedia linked in the class documentation for details.
@@ -153,7 +153,7 @@ class PolarIndex(Index):
         return sin * cos * r[:, None]
 
     @staticmethod
-    def spatial_to_polar(x: ArrayLike) -> tuple[NDArray, NDArray]:
+    def spatial_to_polar(x: npt.ArrayLike) -> tuple[npt.NDArray, npt.NDArray]:
         """
         Convert cartesian coordinates to N-sphere coordinates.
         See wikipedia linked in the class documentation for details.

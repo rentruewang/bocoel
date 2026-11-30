@@ -1,19 +1,8 @@
-from bocoel import (
-    AcquisitionFunc,
-    Adaptor,
-    AxServiceOptimizer,
-    Corpus,
-    CorpusEvaluator,
-    GenerativeModel,
-    KMeansOptimizer,
-    KMedoidsOptimizer,
-    Optimizer,
-    Task,
-)
-from tests import utils
+from bocoel import AcquisitionFunc, Adaptor, AxServiceOptimizer, Corpus, CorpusEvaluator, GenerativeModel, KMeansOptimizer, KMedoidsOptimizer, Optimizer, Task
+from tests.utils import cache
 
 
-@utils.cache
+@cache
 def ax_optim(
     corpus: Corpus, lm: GenerativeModel, adaptor: Adaptor, device: str
 ) -> Optimizer:
@@ -28,7 +17,7 @@ def ax_optim(
     )
 
 
-@utils.cache
+@cache
 def kmeans_optim(corpus: Corpus, lm: GenerativeModel, adaptor: Adaptor) -> Optimizer:
     corpus_eval = CorpusEvaluator(corpus=corpus, adaptor=adaptor)
     return KMeansOptimizer(
@@ -40,7 +29,7 @@ def kmeans_optim(corpus: Corpus, lm: GenerativeModel, adaptor: Adaptor) -> Optim
     )
 
 
-@utils.cache
+@cache
 def kmedoids_optim(corpus: Corpus, lm: GenerativeModel, adaptor: Adaptor) -> Optimizer:
     corpus_eval = CorpusEvaluator(corpus=corpus, adaptor=adaptor)
     return KMedoidsOptimizer(

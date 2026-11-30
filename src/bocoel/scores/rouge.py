@@ -1,21 +1,21 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
-from typing import Any, Literal
+import typing
 
 import typeguard
 
 from .interfaces import Score
 
 __all__ = ["RougeScore", "RougeScore2"]
-_RougeScoreType = Literal["rouge-1", "rouge-2", "rouge-l"]
+_RougeScoreType = typing.Literal["rouge-1", "rouge-2", "rouge-l"]
 
 
 class RougeScore(Score):
     def __init__(self, metric: _RougeScoreType) -> None:
         # Optional dependency.
-        from rouge import Rouge
+        import rouge
 
-        self._rouge = Rouge()
+        self._rouge = rouge.Rouge()
         self._metric = metric
 
     def __call__(self, target: str, references: list[str]) -> float:
@@ -35,17 +35,19 @@ class RougeScore(Score):
         return scores[0][self._metric]["f"]
 
 
-_RougeScore2Type = Literal["rouge1", "rouge2", "rougeL"]
+_RougeScore2Type = typing.Literal["rouge1", "rouge2", "rougeL"]
 
 
 class RougeScore2(Score):
     def __init__(self, typ: _RougeScore2Type) -> None:
-        from rouge_score.rouge_scorer import RougeScorer
+        from rouge_score import rouge_scorer
 
-        self._scorer = RougeScorer(["rouge1", "rouge2", "rougeL"], use_stemmer=True)
+        self._scorer = rouge_scorer.RougeScorer(
+            ["rouge1", "rouge2", "rougeL"], use_stemmer=True
+        )
         self._typ = typ
 
-    def __call__(self, target: Any, references: list[str]) -> float:
+    def __call__(self, target: typing.Any, references: list[str]) -> float:
         typeguard.check_type(references, list[str])
 
         if len(references) != 1:

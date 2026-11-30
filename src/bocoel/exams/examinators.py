@@ -1,14 +1,14 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
-from collections import OrderedDict
-from collections.abc import Mapping
+import collections
+from collections import abc as cabc
 
 import numpy as np
-from pandas import DataFrame
+import pandas as pd
 
 from bocoel.corpora import Index
 
-from .columns import exams
+from .columns.exams import ACC_AVG, ACC_MAX, ACC_MIN, ORIGINAL, STEP_IDX
 from .interfaces import Exam
 from .stats import Accumulation
 
@@ -23,10 +23,12 @@ class Examinator:
     the accumulated history performance of the optimizer.
     """
 
-    def __init__(self, exams: Mapping[str, Exam]) -> None:
+    def __init__(self, exams: cabc.Mapping[str, Exam]) -> None:
         self.exams = exams
 
-    def examine(self, index: Index, results: OrderedDict[int, float]) -> DataFrame:
+    def examine(
+        self, index: Index, results: collections.OrderedDict[int, float]
+    ) -> pd.DataFrame:
         """
         Perform the exams on the results.
         This method looks up results in the index and runs the exams on the results.
@@ -45,10 +47,10 @@ class Examinator:
 
         scores = {k: v.run(index, results) for k, v in self.exams.items()}
         original = {
-            exams.STEP_IDX: list(range(len(results))),
-            exams.ORIGINAL: list(results.values()),
+            STEP_IDX: list(range(len(results))),
+            ORIGINAL: list(results.values()),
         }
-        return DataFrame.from_dict({**original, **scores})
+        return pd.DataFrame.from_dict({**original, **scores})
 
     @classmethod
     def presets(cls) -> "Examinator":
@@ -61,8 +63,8 @@ class Examinator:
 
         return cls(
             {
-                exams.ACC_MIN: Accumulation(np.minimum.accumulate),
-                exams.ACC_MAX: Accumulation(np.maximum.accumulate),
-                exams.ACC_AVG: Accumulation(avg_acc),
+                ACC_MIN: Accumulation(np.minimum.accumulate),
+                ACC_MAX: Accumulation(np.maximum.accumulate),
+                ACC_AVG: Accumulation(avg_acc),
             }
         )

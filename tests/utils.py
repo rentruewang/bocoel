@@ -1,15 +1,15 @@
 import functools
 import warnings
-from collections.abc import Callable
-from typing import ParamSpec, TypeVar
+from collections import abc as cabc
+import typing
 
 from torch import cuda
 
-P = ParamSpec("P")
-T = TypeVar("T")
+P = typing.ParamSpec("P")
+T = typing.TypeVar("T")
 
 
-def cache(func: Callable[P, T]) -> Callable[P, T]:
+def cache(func: cabc.Callable[P, T]) -> cabc.Callable[P, T]:
     # Ignore because of current functools bug.
     # https://stackoverflow.com/questions/73517571/typevar-inference-broken-by-lru-cache-decorator
     return functools.cache(func)  # type: ignore

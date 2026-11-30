@@ -1,26 +1,27 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
 import logging
-from collections.abc import Mapping
-from typing import Any, TypeAlias
+import typing
+from collections import abc as cabc
 
-from ax.modelbridge import Models
-from ax.modelbridge.generation_strategy import GenerationStep, GenerationStrategy
-from ax.service.ax_client import AxClient, ObjectiveProperties
+from ax import modelbridge
+from ax.modelbridge import generation_strategy
+from ax.service import ax_client
 from torch import device
 
 from bocoel.indices import Boundary, Index
 from bocoel.optim.interfaces import IndexEvaluator, Optimizer
 from bocoel.tasks import Task
 
-from . import params, utils
 from .acquisition import AcquisitionFunc
+from .params import configs, name_list
 from .surrogates import SurrogateModel, SurrogateOptions
+from .utils import check_acquisition_task_combo
 
 __all__ = ["AxServiceOptimizer"]
 
 _KEY = "EVAL"
-Device: TypeAlias = str | device
+Device: typing.TypeAlias = str | device
 
 
 def silence_ax() -> None:
@@ -69,14 +70,16 @@ class AxServiceOptimizer(Optimizer):
         acqf = AcquisitionFunc.lookup(acqf)
         task = Task.lookup(task)
 
-        utils.check_acquisition_task_combo(acqf=acqf, task=task)
+        check_acquisition_task_combo(acqf=acqf, task=task)
 
         self._device = device
         self._acqf = acqf
         self._surrogate = SurrogateModel.lookup(surrogate).surrogate(surrogate_kwargs)
         self._task = task
 
-        self._ax_client = AxClient(generation_strategy=self._gen_strat(sobol_steps))
+        self._ax_client = ax_client.AxClient(
+            generation_strategy=self._gen_strat(sobol_steps)
+        )
         self._create_experiment(index.boundary)
 
         self._index_eval = index_eval
@@ -90,7 +93,7 @@ class AxServiceOptimizer(Optimizer):
     def task(self) -> Task:
         return self._task
 
-    def step(self) -> Mapping[int, float]:
+    def step(self) -> cabc.Mapping[int, float]:
         """
         Optimize one step with the ax optimizer.
 
@@ -121,14 +124,16 @@ class AxServiceOptimizer(Optimizer):
 
     def _create_experiment(self, boundary: Boundary) -> None:
         self._ax_client.create_experiment(
-            parameters=params.configs(boundary),
+            parameters=configs(boundary),
             objectives={
-                _KEY: ObjectiveProperties(minimize=self._task == Task.MINIMIZE)
+                _KEY: ax_client.ObjectiveProperties(
+                    minimize=self._task == Task.MINIMIZE
+                )
             },
         )
 
     def _eval_one_query(self, tidx: int, parameters: dict[str, float]) -> float:
-        names = params.name_list(len(parameters))
+        names = name_list(len(parameters))
         query = [[parameters[name] for name in names]]
 
         # Since k=1, the first index is the one we want.
@@ -143,8 +148,8 @@ class AxServiceOptimizer(Optimizer):
 
         return value
 
-    def _gen_strat(self, sobol_steps: int) -> GenerationStrategy:
-        modular_kwargs: dict[str, Any] = {"torch_device": self._device}
+    def _gen_strat(self, sobol_steps: int) -> generation_strategy.GenerationStrategy:
+        modular_kwargs: dict[str, typing.Any] = {"torch_device": self._device}
 
         if (bac := self._acqf.botorch_acqf_class) is not None:
             modular_kwargs.update({"botorch_acqf_class": bac})
@@ -152,11 +157,13 @@ class AxServiceOptimizer(Optimizer):
         if self._surrogate is not None:
             modular_kwargs.update({"surrogate": self._surrogate})
 
-        return GenerationStrategy(
+        return generation_strategy.GenerationStrategy(
             [
-                GenerationStep(model=Models.SOBOL, num_trials=sobol_steps),
-                GenerationStep(
-                    model=Models.BOTORCH_MODULAR,
+                generation_strategy.GenerationStep(
+                    model=modelbridge.Models.SOBOL, num_trials=sobol_steps
+                ),
+                generation_strategy.GenerationStep(
+                    model=modelbridge.Models.BOTORCH_MODULAR,
                     num_trials=-1,
                     model_kwargs=modular_kwargs,
                 ),
@@ -164,7 +171,7 @@ class AxServiceOptimizer(Optimizer):
         )
 
     @staticmethod
-    def _terminate_step(steps: list[GenerationStep]) -> int:
+    def _terminate_step(steps: list[generation_strategy.GenerationStep]) -> int:
         trials = [step.num_trials for step in steps]
         if all(t >= 0 for t in trials):
             return sum(trials)

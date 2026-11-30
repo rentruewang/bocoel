@@ -1,10 +1,9 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
-from typing import Literal, TypedDict
+import typing
 
-from numpy.typing import NDArray
-from sklearn.cluster import KMeans
-from typing_extensions import NotRequired
+from numpy import typing as npt
+from sklearn import cluster
 
 from bocoel.corpora import Index
 from bocoel.optim.interfaces import IndexEvaluator
@@ -14,14 +13,14 @@ from .optim import ScikitLearnOptimizer
 __all__ = ["KMeansOptimizer", "KMeansOptions"]
 
 
-class KMeansOptions(TypedDict):
+class KMeansOptions(typing.TypedDict):
     n_clusters: int
-    init: NotRequired[Literal["k-means++", "random"]]
-    n_init: NotRequired[int | Literal["auto"]]
-    tol: NotRequired[float]
-    verbose: NotRequired[int]
-    random_state: NotRequired[int]
-    algorithm: NotRequired[Literal["llyod", "elkan"]]
+    init: typing.NotRequired[typing.Literal["k-means++", "random"]]
+    n_init: typing.NotRequired[int | typing.Literal["auto"]]
+    tol: typing.NotRequired[float]
+    verbose: typing.NotRequired[int]
+    random_state: typing.NotRequired[int]
+    algorithm: typing.NotRequired[typing.Literal["llyod", "elkan"]]
 
 
 class KMeansOptimizer(ScikitLearnOptimizer):
@@ -35,7 +34,7 @@ class KMeansOptimizer(ScikitLearnOptimizer):
         index: Index,
         *,
         batch_size: int,
-        embeddings: NDArray,
+        embeddings: npt.NDArray,
         model_kwargs: KMeansOptions,
     ) -> None:
         """
@@ -47,7 +46,7 @@ class KMeansOptimizer(ScikitLearnOptimizer):
             model_kwargs: The keyword arguments to pass to the KMeans model.
         """
 
-        model = KMeans(**model_kwargs)
+        model = cluster.KMeans(**model_kwargs)
 
         super().__init__(
             index_eval=index_eval,

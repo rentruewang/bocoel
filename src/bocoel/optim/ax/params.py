@@ -1,15 +1,13 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
-from typing import Any, TypedDict
-
-from typing_extensions import NotRequired
+import typing
 
 from bocoel.indices import Boundary
 
 __all__ = ["AxServiceParameter"]
 
 
-class AxServiceParameter(TypedDict):
+class AxServiceParameter(typing.TypedDict):
     """
     The parameter for the AxServiceOptimizer.
     """
@@ -23,19 +21,19 @@ class AxServiceParameter(TypedDict):
     bounds: tuple[float, float]
     "The boundaries of the parameter."
 
-    value_type: NotRequired[str]
+    value_type: typing.NotRequired[str]
     "The value type of the parameter."
 
-    log_scale: NotRequired[bool]
+    log_scale: typing.NotRequired[bool]
     "Whether the parameter is on a log scale."
 
 
 # Currently using Any to silence typing warnings.
-def configs(boundary: Boundary) -> list[dict[str, Any]]:
+def configs(boundary: Boundary) -> list[dict[str, typing.Any]]:
     return [name_dict(boundary, i) for i in range(boundary.dims)]
 
 
-def name_dict(boundary: Boundary, i: int) -> dict[str, Any]:
+def name_dict(boundary: Boundary, i: int) -> dict[str, typing.Any]:
     return {
         "name": name(i),
         "type": "range",

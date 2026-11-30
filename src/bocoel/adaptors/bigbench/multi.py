@@ -1,12 +1,12 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
-from collections.abc import Mapping, Sequence
-from numbers import Number
-from typing import Any
+import numbers
+import typing
+from collections import abc as cabc
 
 import structlog
 import typeguard
-from numpy.typing import NDArray
+from numpy import typing as npt
 
 from bocoel.common import StrEnum
 from bocoel.lms import ClassifierModel
@@ -53,7 +53,9 @@ class BigBenchMultipleChoice(BigBenchAdaptor):
     def __repr__(self) -> str:
         return f"BigBenchMC({self.lm}, {self.inputs}, {self.multiple_choice_targets}, {self.multiple_choice_scores}, {self._choice_type})"
 
-    def evaluate(self, data: Mapping[str, Any]) -> Sequence[float] | NDArray:
+    def evaluate(
+        self, data: cabc.Mapping[str, typing.Any]
+    ) -> cabc.Sequence[float] | npt.NDArray:
         # Get data.
         inputs = data[self.inputs]
         multiple_choice_targets = data[self.multiple_choice_targets]
@@ -67,9 +69,11 @@ class BigBenchMultipleChoice(BigBenchAdaptor):
         )
 
         # Check data.
-        typeguard.check_type(inputs, Sequence[str])
-        typeguard.check_type(multiple_choice_targets, Sequence[Sequence[str]])
-        typeguard.check_type(multiple_choice_scores, Sequence[Sequence[Number]])
+        typeguard.check_type(inputs, cabc.Sequence[str])
+        typeguard.check_type(multiple_choice_targets, cabc.Sequence[cabc.Sequence[str]])
+        typeguard.check_type(
+            multiple_choice_scores, cabc.Sequence[cabc.Sequence[numbers.Number]]
+        )
 
         prompts = [
             self.numeric_choices(question=q, choices=c)
@@ -107,7 +111,7 @@ class BigBenchMultipleChoice(BigBenchAdaptor):
         ]
 
     @staticmethod
-    def numeric_choices(question: str, choices: Sequence[str]) -> str:
+    def numeric_choices(question: str, choices: cabc.Sequence[str]) -> str:
         """
         Convert a multiple choice question into a numeric choice question.
         Returns a tuple of generated prompt and list of valid choices.

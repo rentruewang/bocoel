@@ -1,10 +1,10 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
 import typing
-from collections.abc import Sequence
+from collections import abc as cabc
 
 import torch
-from numpy.typing import NDArray
+from numpy import typing as npt
 
 from bocoel.lms.interfaces import ClassifierModel
 
@@ -22,11 +22,11 @@ class HuggingfaceSequenceLM(ClassifierModel):
         self,
         model_path: str,
         device: str,
-        choices: Sequence[str],
+        choices: cabc.Sequence[str],
         add_sep_token: bool = False,
     ) -> None:
         # Optional dependency
-        from transformers import AutoModelForSequenceClassification
+        import transformers
 
         self._model_path = model_path
         self._tokenizer = HuggingfaceTokenizer(
@@ -35,7 +35,9 @@ class HuggingfaceSequenceLM(ClassifierModel):
 
         self._choices = choices
 
-        classifier = AutoModelForSequenceClassification.from_pretrained(model_path)
+        classifier = transformers.AutoModelForSequenceClassification.from_pretrained(
+            model_path
+        )
         self._classifier = classifier.to(device)
         self._classifier.config.pad_token_id = self._tokenizer.pad_token_id
 
@@ -43,12 +45,12 @@ class HuggingfaceSequenceLM(ClassifierModel):
         return f"{type(self).__name__}({self._model_path}, {self._choices})"
 
     @property
-    def choices(self) -> Sequence[str]:
+    def choices(self) -> cabc.Sequence[str]:
         return self._choices
 
     @typing.no_type_check
     @torch.no_grad()
-    def _classify(self, prompts: Sequence[str], /) -> NDArray:
+    def _classify(self, prompts: cabc.Sequence[str], /) -> npt.NDArray:
         tokenized = self._tokenizer(prompts)
         output = self._classifier(**tokenized)
         return output.logits.cpu().numpy()

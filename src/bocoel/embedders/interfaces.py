@@ -1,17 +1,16 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
 import abc
-from collections.abc import Callable, Mapping, Sequence
-from typing import Any, Protocol
+import typing
+from collections import abc as cabc
 
 import numpy as np
 import structlog
 import torch
-from numpy.typing import NDArray
-from torch import Tensor
-from tqdm import tqdm
+import tqdm
+from numpy import typing as npt
 
-from bocoel import common
+from bocoel.common import remove_base_suffix
 from bocoel.storages import Storage
 
 LOGGER = structlog.get_logger()
@@ -19,7 +18,7 @@ LOGGER = structlog.get_logger()
 __all__: list[str] = ["Embedder"]
 
 
-class Embedder(Protocol):
+class Embedder(typing.Protocol):
     """
     Embedders are responsible for encoding text into vectors.
     Embedders in this project are considered volatile because it requires CPU time,
@@ -27,15 +26,17 @@ class Embedder(Protocol):
     """
 
     def __repr__(self) -> str:
-        name = common.remove_base_suffix(self, Embedder)
+        name = remove_base_suffix(self, Embedder)
         return f"{name}({self.dims})"
 
     def encode_storage(
         self,
         storage: Storage,
         /,
-        transform: Callable[[Mapping[str, Sequence[Any]]], Sequence[str]],
-    ) -> NDArray:
+        transform: cabc.Callable[
+            [cabc.Mapping[str, cabc.Sequence[typing.Any]]], cabc.Sequence[str]
+        ],
+    ) -> npt.NDArray:
         """
         Encodes the storage into embeddings.
 
@@ -47,9 +48,9 @@ class Embedder(Protocol):
             The encoded embeddings. The shape must be `[len(storage), self.dims]`.
         """
 
-        results: list[NDArray] = []
+        results: list[npt.NDArray] = []
 
-        for idx in tqdm(range(0, len(storage), self.batch)):
+        for idx in tqdm.tqdm(range(0, len(storage), self.batch)):
             LOGGER.debug(
                 "Encoding storage",
                 storage=storage,
@@ -64,7 +65,7 @@ class Embedder(Protocol):
 
         return np.concatenate(results, axis=0)
 
-    def encode(self, text: Sequence[str], /) -> NDArray:
+    def encode(self, text: cabc.Sequence[str], /) -> npt.NDArray:
         """
         Calls the encode function and performs some checks.
         Would try to encode the text in batches.
@@ -105,7 +106,7 @@ class Embedder(Protocol):
         ...
 
     @abc.abstractmethod
-    def _encode(self, texts: Sequence[str], /) -> Tensor:
+    def _encode(self, texts: cabc.Sequence[str], /) -> torch.Tensor:
         """
         The actual encode function.
 

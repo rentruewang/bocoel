@@ -1,17 +1,17 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
 import abc
-from typing import Any, Protocol
+import typing
 
 __all__ = ["Score"]
 
 
-class Score(Protocol):
+class Score(typing.Protocol):
     def __repr__(self) -> str:
         return f"{type(self).__name__}()"
 
     @abc.abstractmethod
-    def __call__(self, target: Any, references: list[Any]) -> float:
+    def __call__(self, target: typing.Any, references: list[typing.Any]) -> float:
         """
         Evaluate the target with respect to the references.
 

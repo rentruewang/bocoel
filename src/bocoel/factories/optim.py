@@ -1,6 +1,6 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
-from typing import Any
+import typing
 
 from bocoel import (
     Adaptor,
@@ -15,14 +15,14 @@ from bocoel import (
     UniformOptimizer,
 )
 
-from . import common
+from .common import correct_kwargs
 
 __all__ = ["optimizer"]
 
 
-@common.correct_kwargs
+@correct_kwargs
 def optimizer(
-    name: str, /, *, corpus: Corpus, adaptor: Adaptor, **kwargs: Any
+    name: str, /, *, corpus: Corpus, adaptor: Adaptor, **kwargs: typing.Any
 ) -> Optimizer:
     """
     Create an optimizer instance.

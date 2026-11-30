@@ -1,26 +1,14 @@
 import hashlib
 import logging
 import pickle
-from pathlib import Path
-from typing import Any, Literal
+import pathlib
+import typing
 
 import structlog
 
-from bocoel import (
-    Adaptor,
-    ClassifierModel,
-    Corpus,
-    DatasetsStorage,
-    Embedder,
-    GlueAdaptor,
-    HuggingfaceLogitsLM,
-    HuggingfaceSequenceLM,
-    Manager,
-    SbertEmbedder,
-    Sst2QuestionAnswer,
-)
+from bocoel import Adaptor, ClassifierModel, Corpus, DatasetsStorage, Embedder, GlueAdaptor, HuggingfaceLogitsLM, HuggingfaceSequenceLM, Manager, SbertEmbedder, Sst2QuestionAnswer
 
-from . import common
+from .common import composed_corpus, ensemble_embedder, optimizer_and_steps
 from .common import CorpusEvaluatorRegistry
 
 structlog.configure(
@@ -32,7 +20,7 @@ LOGGER = structlog.get_logger()
 
 def main(
     *,
-    ds_path: Literal[
+    ds_path: typing.Literal[
         "SST2",
         "SetFit/mnli",
         "SetFit/mrpc",
@@ -41,20 +29,20 @@ def main(
         "SetFit/qqp",
         "SetFit/sst2",
     ] = "SST2",
-    ds_split: Literal["train", "validation", "test"] = "validation",
+    ds_split: typing.Literal["train", "validation", "test"] = "validation",
     llm_model: str = "textattack/roberta-base-SST-2",
     batch_size: int = 16,
-    index_name: Literal["hnswlib", "polar", "whitening", "inverse_cdf"] = "hnswlib",
+    index_name: typing.Literal["hnswlib", "polar", "whitening", "inverse_cdf"] = "hnswlib",
     sobol_steps: int = 5,
     index_threads: int = 8,
-    optimizer: Literal["ax", "kmeans", "kmedoids", "random", "brute"] = "ax",
+    optimizer: typing.Literal["ax", "kmeans", "kmedoids", "random", "brute"] = "ax",
     optimizer_steps: int = 60,
     reduced: int = 32,
     device: str = "cpu",
     acqf: str = "ENTROPY",
     task: str = "EXPLORE",
-    classification: Literal["logits", "seq"] = "seq",
-    corpus_cache_path: str | Path = "./cache/",
+    classification: typing.Literal["logits", "seq"] = "seq",
+    corpus_cache_path: str | pathlib.Path = "./cache/",
     embedders: str = "sbert",
     manager_path: str = "results",
     registry: CorpusEvaluatorRegistry,
@@ -78,7 +66,7 @@ def main(
         embedders=embedders_list,
     )
 
-    corpus_cache_path = Path(corpus_cache_path)
+    corpus_cache_path = pathlib.Path(corpus_cache_path)
     corpus_cache_path.mkdir(exist_ok=True, parents=True)
     unique_path = corpus_cache_path / f"{md5_hash}.pkl"
 
@@ -86,7 +74,7 @@ def main(
     if embedders == "sbert":
         embedder = SbertEmbedder(device=device, batch_size=batch_size)
     else:
-        embedder = common.ensemble_embedder(
+        embedder = ensemble_embedder(
             batch_size=batch_size, embedders=embedders_list
         )
     storage = DatasetsStorage(path=ds_path, split=ds_split)
@@ -97,7 +85,7 @@ def main(
         with open(unique_path, "rb") as f:
             corpus = pickle.load(f)
     else:
-        corpus = common.composed_corpus(
+        corpus = composed_corpus(
             batch_size=batch_size,
             device=device,
             index_name=index_name,
@@ -113,7 +101,7 @@ def main(
     # ------------------------
     # The model part
 
-    task_name: Any = ds_path.lower().replace("setfit/", "")
+    task_name: typing.Any = ds_path.lower().replace("setfit/", "")
     if task_name not in ["sst2", "mrpc", "mnli", "qqp", "rte", "qnli"]:
         raise ValueError(f"Unknown task {task_name}")
 
@@ -167,7 +155,7 @@ def main(
         acqf=acqf,
     )
 
-    optim, optimizer_steps = common.optimizer_and_steps(
+    optim, optimizer_steps = optimizer_and_steps(
         optimizer=optimizer,
         optimizer_steps=optimizer_steps,
         corpus=corpus,

@@ -1,9 +1,9 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
-from collections.abc import Mapping
+from collections import abc as cabc
 
+import cma
 import numpy as np
-from cma import CMAEvolutionStrategy
 
 from bocoel.corpora import Index
 from bocoel.optim.interfaces import IndexEvaluator, Optimizer
@@ -26,7 +26,7 @@ class PyCMAOptimizer(Optimizer):
         samples: int,
         minimize: bool = True,
     ) -> None:
-        self._es = CMAEvolutionStrategy(dims * [0], 0.5)
+        self._es = cma.CMAEvolutionStrategy(dims * [0], 0.5)
         self._samples = samples
         self._minimize = minimize
 
@@ -37,7 +37,7 @@ class PyCMAOptimizer(Optimizer):
     def task(self) -> Task:
         return Task.MINIMIZE if self._minimize else Task.MAXIMIZE
 
-    def step(self) -> Mapping[int, float]:
+    def step(self) -> cabc.Mapping[int, float]:
         if self._es.stop():
             raise StopIteration
 

@@ -1,7 +1,7 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
 import typing
-from collections.abc import Sequence
+from collections import abc as cabc
 
 import torch
 
@@ -41,13 +41,13 @@ class HuggingfaceGenerativeLM(HuggingfaceCausalLM, GenerativeModel):
 
     @typing.no_type_check
     @torch.no_grad()
-    def generate(self, prompts: Sequence[str], /) -> Sequence[str]:
+    def generate(self, prompts: cabc.Sequence[str], /) -> cabc.Sequence[str]:
         results: list[str] = []
         for idx in range(0, len(prompts), self._batch_size):
             results.extend(self._generate_batch(prompts[idx : idx + self._batch_size]))
         return results
 
-    def _generate_batch(self, prompts: Sequence[str]) -> list[str]:
+    def _generate_batch(self, prompts: cabc.Sequence[str]) -> list[str]:
         inputs = self._tokenizer(prompts)
         outputs = self._model.generate(**inputs)
         outputs = self._tokenizer.batch_decode(outputs)

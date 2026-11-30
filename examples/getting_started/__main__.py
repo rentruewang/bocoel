@@ -1,6 +1,7 @@
 import fire
 
-from bocoel import Manager, factories
+from bocoel import Manager
+from bocoel.factories import adaptor as factories_adaptor, classifier, corpus as factories_corpus, embedder as factories_embedder, optimizer as factories_optimizer, storage as factories_storage
 
 
 def main() -> None:
@@ -13,17 +14,17 @@ def main() -> None:
     # First, create the dataset used.
     # 'DATASETS' means that we are going to pull from huggingface's datasets.
     # We are pulling the setfit dataset.
-    storage = factories.storage("DATASETS", path="setfit/mnli", split="train")
+    storage = factories_storage("DATASETS", path="setfit/mnli", split="train")
 
     # Create an embedder backed by sentence_transformers library.
-    embedder = factories.embedder(
+    embedder = factories_embedder(
         "SBERT", model_name="all-mpnet-base-v2", batch_size=64
     )
 
     # Using hnswlib because it is a "standalone" index.
     # Other index like `PolarIndex` and `WhiteningIndex` are backed by other indices,
     # which is more complicated.
-    corpus = factories.corpus(
+    corpus = factories_corpus(
         storage=storage,
         embedder=embedder,
         keys=["text1", "text2"],
@@ -34,7 +35,7 @@ def main() -> None:
     MNLI_CHOICES = ["entailment", "neutral", "contradiction"]
 
     # We are using a sequence classifier from huggingface as the LLM for simplicity.
-    llm = factories.classifier(
+    llm = classifier(
         "HUGGINGFACE_SEQUENCE",
         model_path="textattack/bert-base-uncased-MNLI",
         batch_size=32,
@@ -44,10 +45,10 @@ def main() -> None:
     # Create an adaptor for the SST2 dataset.
     # Since we are using MNLI which is part of GLUE.
     # The adaptor is backed by the LLM we just created.
-    adaptor = factories.adaptor("GLUE", lm=llm, choices=MNLI_CHOICES)
+    adaptor = factories_adaptor("GLUE", lm=llm, choices=MNLI_CHOICES)
 
     # Ax Service Optimizer is the bayesian optimizer that we used.
-    optimizer = factories.optimizer("BAYESIAN", corpus=corpus, adaptor=adaptor)
+    optimizer = factories_optimizer("BAYESIAN", corpus=corpus, adaptor=adaptor)
 
     # Run the optimizer with the manager.
     # Save the results to the "results" folder.

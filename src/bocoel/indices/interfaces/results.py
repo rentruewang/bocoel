@@ -1,37 +1,37 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
 import dataclasses as dcls
-from typing import NamedTuple
+import typing
 
-from numpy.typing import NDArray
+from numpy import typing as npt
 
 __all__ = ["InternalResult", "SearchResult", "SearchResultBatch"]
 
 
 @dcls.dataclass(frozen=True)
 class _SearchResult:
-    query: NDArray
+    query: npt.NDArray
     """
     Query vector.
     If batched, should have shape [batch, dims].
     Or else, should have shape [dims].
     """
 
-    vectors: NDArray
+    vectors: npt.NDArray
     """
     Nearest neighbors.
     If batched, should have shape [batch, k, dims].
     Or else, should have shape [k, dims].
     """
 
-    distances: NDArray
+    distances: npt.NDArray
     """
     Calculated distance.
     If batched, should have shape [batch, k].
     Or else, should have shape [k].
     """
 
-    indices: NDArray
+    indices: npt.NDArray
     """
     Index in the original embeddings. Must be integers.
     If batched, should have shape [batch, k].
@@ -133,13 +133,13 @@ class SearchResult(_SearchResult):
             )
 
 
-class InternalResult(NamedTuple):
-    distances: NDArray
+class InternalResult(typing.NamedTuple):
+    distances: npt.NDArray
     """
     Calculated distance.
     """
 
-    indices: NDArray
+    indices: npt.NDArray
     """
     Index in the original embeddings. Must be integers.
     """

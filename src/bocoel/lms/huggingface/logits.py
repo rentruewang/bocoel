@@ -1,10 +1,10 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
 import typing
-from collections.abc import Sequence
+from collections import abc as cabc
 
 import torch
-from numpy.typing import NDArray
+from numpy import typing as npt
 
 from bocoel.lms.interfaces import ClassifierModel
 
@@ -25,7 +25,7 @@ class HuggingfaceLogitsLM(HuggingfaceCausalLM, ClassifierModel):
         model_path: str,
         batch_size: int,
         device: str,
-        choices: Sequence[str],
+        choices: cabc.Sequence[str],
         add_sep_token: bool = False,
     ) -> None:
         """
@@ -48,12 +48,12 @@ class HuggingfaceLogitsLM(HuggingfaceCausalLM, ClassifierModel):
         self._encoded_choices = self._encode_tokens(self._choices)
 
     @property
-    def choices(self) -> Sequence[str]:
+    def choices(self) -> cabc.Sequence[str]:
         return self._choices
 
     @typing.no_type_check
     @torch.no_grad()
-    def _classify(self, prompts: Sequence[str], /) -> NDArray:
+    def _classify(self, prompts: cabc.Sequence[str], /) -> npt.NDArray:
         tokenized = self._tokenizer(prompts)
 
         output = self._model(**tokenized)
@@ -66,7 +66,7 @@ class HuggingfaceLogitsLM(HuggingfaceCausalLM, ClassifierModel):
 
         return result.cpu().numpy()
 
-    def _encode_tokens(self, tokens: Sequence[str]) -> Sequence[int]:
+    def _encode_tokens(self, tokens: cabc.Sequence[str]) -> cabc.Sequence[int]:
         result: list[int] = []
         for tok in tokens:
             # Only adds the first token because we are only interested in the first token.

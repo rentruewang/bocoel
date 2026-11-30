@@ -1,10 +1,9 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
 import os
-from collections.abc import Sequence
+from collections import abc as cabc
 
 import torch
-from torch import Tensor
 
 from .interfaces import Embedder
 
@@ -16,7 +15,9 @@ class EnsembleEmbedder(Embedder):
     An ensemble of embedders. The embeddings are concatenated together.
     """
 
-    def __init__(self, embedders: Sequence[Embedder], sequential: bool = False) -> None:
+    def __init__(
+        self, embedders: cabc.Sequence[Embedder], sequential: bool = False
+    ) -> None:
         """
         Parameters:
             embedders: The embedders to use.
@@ -49,6 +50,6 @@ class EnsembleEmbedder(Embedder):
     def dims(self) -> int:
         return sum(emb.dims for emb in self._embedders)
 
-    def _encode(self, texts: Sequence[str]) -> Tensor:
+    def _encode(self, texts: cabc.Sequence[str]) -> torch.Tensor:
         results = [emb._encode(texts) for emb in self._embedders]
         return torch.cat([res.cpu() for res in results], dim=-1)

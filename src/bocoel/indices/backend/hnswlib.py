@@ -1,13 +1,13 @@
 # Copyright (c) BoCoEL Authors - All Rights Reserved
 
-from typing import Literal
+import typing
 
-from numpy.typing import NDArray
+from numpy import typing as npt
 
-from bocoel.indices import utils
 from bocoel.indices.interfaces import Distance, Index, InternalResult
+from bocoel.indices.utils import normalize as utils_normalize
 
-_HnswlibDist = Literal["l2", "ip", "cosine"]
+_HnswlibDist = typing.Literal["l2", "ip", "cosine"]
 __all__ = ["HnswlibIndex"]
 
 
@@ -20,7 +20,7 @@ class HnswlibIndex(Index):
 
     def __init__(
         self,
-        embeddings: NDArray,
+        embeddings: npt.NDArray,
         distance: str | Distance,
         *,
         normalize: bool = True,
@@ -42,7 +42,7 @@ class HnswlibIndex(Index):
         """
 
         if normalize:
-            embeddings = utils.normalize(embeddings)
+            embeddings = utils_normalize(embeddings)
 
         self.__embeddings = embeddings
 
@@ -60,23 +60,23 @@ class HnswlibIndex(Index):
         return self._batch_size
 
     @property
-    def data(self) -> NDArray:
+    def data(self) -> npt.NDArray:
         return self.__embeddings
 
     @property
     def distance(self) -> Distance:
         return self._dist
 
-    def _search(self, query: NDArray, k: int = 1) -> InternalResult:
+    def _search(self, query: npt.NDArray, k: int = 1) -> InternalResult:
         indices, distances = self._index.knn_query(query, k=k, num_threads=self.threads)
         return InternalResult(indices=indices, distances=distances)
 
     def _init_index(self) -> None:
         # Optional dependency.
-        from hnswlib import Index as _HnswlibIndex
+        import hnswlib
 
         space = self._hnswlib_space(self.distance)
-        self._index = _HnswlibIndex(space=space, dim=self.dims)
+        self._index = hnswlib.Index(space=space, dim=self.dims)
         self._index.init_index(max_elements=len(self.data))
         self._index.add_items(self.data, num_threads=self.threads)
 
