@@ -12,10 +12,9 @@ T = TypeVar("T")
 def cache(func: Callable[P, T]) -> Callable[P, T]:
     # Ignore because of current functools bug.
     # https://stackoverflow.com/questions/73517571/typevar-inference-broken-by-lru-cache-decorator
-    return functools.cache(func)  # type:ignore
+    return functools.cache(func)  # type: ignore
 
 
-@cache
 def faiss():
     # Optional dependency. Faiss also spits out deprecation warnings.
     with warnings.catch_warnings():
@@ -48,7 +47,12 @@ def faiss_devices() -> list[str]:
 
     device_list = ["cpu"]
 
-    if faiss().get_num_gpus() > 0:
+    # Since faiss-cpu 1.14.3, macOS wheels ship a Metal backend that reports
+    # Apple GPUs via `get_num_gpus()`, but it only clones Flat / IVFFlat / IVFPQ.
+    # Only test the GPU path on real CUDA builds.
+    is_metal = "MAC_METAL" in faiss().get_compile_options()
+
+    if faiss().get_num_gpus() > 0 and not is_metal:
         device_list.append("cuda")
 
     return device_list
